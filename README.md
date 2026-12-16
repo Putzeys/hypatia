@@ -23,7 +23,7 @@ The web workspace is read-only. Agents edit files in your checkout, you review t
 Requires Node.js 20 or newer:
 
 ```bash
-git clone https://github.com/Putzeys/docs-board.git hypatia
+git clone https://github.com/Putzeys/hypatia.git hypatia
 cd hypatia
 npm start
 ```

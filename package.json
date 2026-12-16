@@ -14,11 +14,11 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Putzeys/docs-board.git"
+    "url": "git+https://github.com/Putzeys/hypatia.git"
   },
-  "homepage": "https://github.com/Putzeys/docs-board#readme",
+  "homepage": "https://github.com/Putzeys/hypatia#readme",
   "bugs": {
-    "url": "https://github.com/Putzeys/docs-board/issues"
+    "url": "https://github.com/Putzeys/hypatia/issues"
   },
   "keywords": [
     "markdown",
