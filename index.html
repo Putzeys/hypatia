@@ -314,7 +314,7 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;", "<
 const FIELDS = {
   status: ["Status"], scope: ["Scope", "Escopo"], proposal: ["Proposal", "Proposta"],
   team: ["Team", "Time"], owner: ["Owner", "Responsável"], related: ["Related", "Relacionados"],
-  priority: ["Priority", "Prioridade"], updated: ["Updated", "Atualizado"], blocker: ["Blocker", "Bloqueio"], resolvedBy: ["Resolved by"]
+  priority: ["Priority", "Prioridade"], updated: ["Updated", "Atualizado"], blocker: ["Blocker", "Bloqueio"], resolvedBy: ["Resolved by"], note: ["Status note"]
 };
 const PRIOS = ["Urgent", "High", "Medium", "Low"];
 const PRIORITY_ALIASES = { urgent: "Urgent", high: "High", medium: "Medium", low: "Low", urgente: "Urgent", alto: "High", alta: "High", "médio": "Medium", "média": "Medium", menor: "Low", baixa: "Low" };
@@ -543,6 +543,7 @@ function card(d) {
       <span class="date">${esc(d.date)}</span></div>
     <div class="title">${handoff ? "" : `<span class="id">${esc(d.id)}</span>`}${esc(handoff ? d.title : shortTitle(d))}</div>
     ${d.scope || d.proposal ? `<div class="desc">${esc(d.scope || d.proposal)}</div>` : ""}
+    ${d.note ? `<div class="desc note" title="Status note">${esc(d.note)}</div>` : ""}
     ${d.blocked ? `<div class="blocked">Blocked · ${esc(d.blocker || "No reason recorded")}</div>` : ""}
     ${d.bucket !== 2 ? `<div class="next"><b>${d.pending?.length ? `Tasks · ${d.pending.length} open` : "Next step"}</b><span>${esc(d.pending?.[0]?.text || "Read the source document to define the next step.")}</span></div>` : ""}
     <div class="owner ${d.owner ? "" : "missing"}">${d.owner ? avatars(d.owner) + esc(d.owner) : "No owner assigned"}</div>
@@ -563,7 +564,7 @@ function openPanel(d) {
   state.open = d;
   $("panel").hidden = false;
   const rel = related(d), prs = prsFor(d);
-  const label = { prio: "Priority", status: "Status", scope: "Scope", proposal: "Proposal", team: "Team", owner: "Owner", related: "Related", updated: "Updated", blocker: "Blocker" };
+  const label = { prio: "Priority", status: "Status", note: "Status note", scope: "Scope", proposal: "Proposal", team: "Team", owner: "Owner", related: "Related", updated: "Updated", blocker: "Blocker" };
   $("panel").innerHTML = `<div class="ph"><button class="x" id="close" aria-label="Close">×</button>
       <div class="row top"><span class="type t-${esc(d.type)}">${esc(d.type)}</span><span class="repo">${esc(d.repo)}</span></div>
       <h2>${d.type === "Handoff" ? "" : `<span class="id">${esc(d.id)}</span>`}${esc(d.type === "Handoff" ? d.title + " · " + d.date : shortTitle(d))}</h2>

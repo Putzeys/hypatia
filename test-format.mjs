@@ -136,3 +136,11 @@ for (const [template, target] of [
   ['apply-board-updates.mjs', 'scripts/apply-board-updates.mjs'],
 ]) assert.equal(readFileSync(`.agents/skills/md-board-onboarding/assets/${template}`, 'utf8'), readFileSync(target, 'utf8'), template);
 console.log('MD Board v1: contract, multilingual content, legacy compatibility, and constrained updates verified');
+
+// Optional Status note: one line of current situation, shown on the card and in details.
+const noted = fixture.replace('Related: MDB-002, SPEC-063', 'Status note: Em produção desligado; falta o teste no sandbox.\nRelated: MDB-002, SPEC-063');
+assert.deepEqual(validateItem(path, noted).errors, validateItem(path, fixture).errors);
+assert.equal(parseDoc(path, noted).note, 'Em produção desligado; falta o teste no sandbox.');
+assert.equal(parseDoc(path, noted).status, 'todo');
+assert.equal(parseDoc(path, fixture).note, '');
+console.log('status note: ok');
