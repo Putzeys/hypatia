@@ -1,0 +1,8 @@
+# Local credentials and private keys must never enter the repository.
+.md-board/
+*.pem
+.env
+.env.*
+!.env.example
+node_modules/
+.DS_Store

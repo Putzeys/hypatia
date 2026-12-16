@@ -1,0 +1,4 @@
+interface:
+  display_name: "Hypatia repository knowledge"
+  short_description: "Organize and maintain repository knowledge with agents"
+  default_prompt: "Use $md-board-onboarding to organize and maintain this repository’s knowledge for Hypatia, following its language and structure conventions and the MD Board v1 contract."

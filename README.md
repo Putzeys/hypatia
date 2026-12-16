@@ -1,43 +1,145 @@
-# Docs board
+# Hypatia
 
-Um mini Jira, só de leitura, que lê os `.md` de `docs/` direto do GitHub. Sem servidor, sem
-configuração nos repos e sem nada para gerar: a página consulta a API do GitHub ao abrir e de novo a
-cada 60 segundos.
+**Repository knowledge, maintained by agents.**
 
-## O que entra no board
+An open-source, local-first workspace for Markdown documentation, project needs, and the structure that connects them. Bring an agent using your own account or API credentials, keep knowledge in your repository, and give people a clear place to read it.
 
-Todo `.md` dentro de `docs/` (menos README) que tenha uma linha de status nas primeiras 20 linhas,
-em qualquer um destes formatos, e todo handoff (`docs/**/handoffs/`):
+Named after **Hypatia of Alexandria**, a philosopher, mathematician, and teacher. A workspace for keeping project knowledge readable and connected. [Historical reference](https://en.wikipedia.org/wiki/Hypatia).
 
-```markdown
-- **Status:** em andamento                       (handoff)
-**Data:** 2026-11-27 · **Status:** proposta      (PRD)
-Status: rascunho (2026-12-07). Ainda não...      (spec)
-```
+[Quick start](#quick-start) · [Bring your own agent](#bring-your-own-agent) · [Document structure](docs/guides/repository-structure.md) · [Contribute](CONTRIBUTING.md) · [MIT license](LICENSE)
 
-Também lê, se existirem: `Escopo`, `Proposta`, `Time`, `Responsável`, `Relacionados`.
+## What it does
 
-- **Colunas:** o texto do status vira Aberto, Em andamento ou Feito (função `bucket` em
-  `index.html`). O card mostra o texto original.
-- **Prioridade:** bullets `- **Urgente.**`, `**Alto.**`, `**Médio.**`, `**Menor.**` que ainda não têm
-  a linha `→` de fechamento. A mais alta pinta a borda do card e o ordena no topo.
-- **Ligados:** SPEC-NNN e PRD-NNN citados no doc ou no "Relacionados", nos dois sentidos, mais os PRs
-  abertos que citam o id no título ou no corpo.
+- **Board:** follow outcomes, open tasks, owners, priorities, blockers, and related PRs.
+- **Documents:** browse a knowledge base by repository and folder, search its content, follow references, and read the source behind a card.
+- **Agent workflows:** onboard a repository, maintain evidence-backed Markdown, and organize documentation while preserving the repository's conventions.
+- **One contract across repositories:** agents share the MD Board v1 format; human content follows each repository's language.
+- **Your account, your API, your files:** the agent authenticates with its provider. Hypatia does not require a hosted Hypatia account or hold your model-provider credentials.
 
-## Uso
+The web workspace is read-only. Agents edit files in your checkout, you review their Git diff, and the workspace reflects updates after they reach the tracked GitHub branch. Hypatia does not include an in-browser agent runner or a generic LLM API gateway.
 
-1. Abra `index.html` (pelo GitHub Pages ou servindo a pasta localmente:
-   `python3 -m http.server 8765 --bind 127.0.0.1`).
-2. Em "Repos e tokens", cole tokens **fine-grained só de leitura** (Contents, Pull requests e
-   Metadata: Read). Um token por dono: um para a sua conta e um para cada organização.
-3. Liste os repos, marque os que entram e salve.
+## Quick start
 
-Os tokens e a escolha de repos ficam só no localStorage do navegador. O código da página não tem
-dado nenhum: quem abre sem token não vê nada.
-
-## Teste
+Requires Node.js 20 or newer:
 
 ```bash
-node test.mjs                          # self-check dos parsers
-node test.mjs ~/meu-repo         # e um resumo contra os docs reais de um repo
+git clone https://github.com/Putzeys/docs-board.git hypatia
+cd hypatia
+npm start
 ```
+
+Open [http://127.0.0.1:4173](http://127.0.0.1:4173). No dependency install, build, Docker, or database is needed. **Explore demo** works without credentials.
+
+To follow real repositories, choose **Configure projects → GitHub App**, enter your App/client ID and the local path to its private-key `.pem`, discover the repositories, and select the ones you need. One App can cover several installations. A read-only PAT is also supported.
+
+Connection settings stay in the ignored `.md-board/config.json`; the App's private key stays in its file. The process binds to loopback and refreshes GitHub every minute while running. See the [local setup guide](docs/guides/local-workspace.md) for permissions, token renewal, and reader behavior.
+
+## Bring your own agent
+
+You choose the agent and authenticate directly with its provider. The prompts and Markdown contract can be used with an agent that can inspect and edit a local Git checkout; skill discovery varies by tool. For tools without skill support, attach the SKILL.md and referenced contract as task instructions.
+
+| Workflow | Starting point | Result |
+| --- | --- | --- |
+| Adopt a repository | [Onboard prompt](.agents/skills/md-board-onboarding/assets/onboard.md) | Evidence-backed items, shared contract, and local maintenance guidance |
+| Keep knowledge current | [Maintain prompt](.agents/skills/md-board-onboarding/assets/maintain.md) | Relevant documentation and tracking updated alongside project changes |
+| Organize repository knowledge | [Organize prompt](.agents/skills/md-board-onboarding/assets/organize.md) | Clear documentation hierarchy, working references, and a migration summary |
+
+Copy [.agents/skills/md-board-onboarding](.agents/skills/md-board-onboarding) to the same path in the target repository. The existing skill name and MD Board v1 identifiers are retained for compatibility. Ask your agent:
+
+> Use $md-board-onboarding to understand this repository, follow its language and structure conventions, and organize its documentation and work tracking for Hypatia. Keep sources and references verifiable.
+
+### Account or API key
+
+For Codex, local work supports ChatGPT sign-in or an API key. Use `codex login` for account sign-in; API authentication is documented in the [agent guide](docs/guides/agents.md#authenticate-your-agent). These use different usage/billing arrangements. [Official authentication documentation](https://learn.chatgpt.com/docs/auth).
+
+With an authenticated Codex CLI, run from the target checkout:
+
+```bash
+codex --sandbox workspace-write "Use the skill at .agents/skills/md-board-onboarding/SKILL.md to onboard this repository for Hypatia. Follow its language conventions."
+```
+
+Other file-editing agents can use the same instructions through their own account/API setup; no direct integration with those providers is bundled. Follow the [agent guide](docs/guides/agents.md) for complete prompts, maintenance, and review steps.
+
+## Link work to pull requests
+
+Hypatia separates PRs that **changed a Markdown file**, PRs that **mention its item ID**, and PRs explicitly declared as **resolution evidence**. Add the optional header to an item:
+
+```markdown
+Resolved by: owner/project#123
+```
+
+`#123` means the document's repository; full GitHub PR URLs and comma-separated references also work. Hypatia verifies the PR with GitHub and only marks its merge verified when it was actually merged into the tracked default branch. Open PRs, closed-without-merge PRs, other-branch merges, and inaccessible references remain unverified. All references must verify when more than one is declared.
+
+Verification does not rewrite `Status`, checkboxes, or documentation, and it does not claim the whole outcome was delivered. Cards and Documents show the evidence, author, merge date, target branch, and checked time. Automatic association scans the 100 most recently updated PRs per repository; explicit `Resolved by` references are fetched directly regardless of age. See the [PR evidence guide](docs/guides/pull-requests.md).
+
+### Test locally before publishing
+
+```bash
+npm test
+npm run validate
+npm run demo
+```
+
+Open [the offline PR laboratory](http://127.0.0.1:4174). It runs the real local server and verification pipeline against simulated GitHub responses, without real credentials or network calls. Six work items cover open, closed without merge, verified merge, another-branch merge, cross-repository resolution, and unavailable-repository cases. Real connection settings remain untouched. Follow the [local test checklist](docs/guides/local-testing.md) before testing your own GitHub App.
+
+## A small, open Markdown contract
+
+Hypatia reads **MD Board v1**. The product name changed; the established format remains stable.
+
+```markdown
+# MDB-001 — Improve the first visit
+MD Board: 1
+Status: todo
+Owner: unassigned
+Priority: medium
+Updated: 2026-12-16
+Scope: Reduce confusion during sign-up.
+Related:
+
+## Tasks
+- [ ] Review the required fields with support.
+
+## Evidence
+- [Request and context](../../README.md)
+```
+
+Each item lives in `docs/board/MDB-NNN-short-description.md`. States are `todo`, `in_progress`, `blocked`, `done`, and `canceled`; priorities are `urgent`, `high`, `medium`, and `low`. Metadata keys and required section identifiers stay in English. Titles, tasks, descriptions, and notes follow the repository's language. Earlier Portuguese identifiers and legacy SPEC/PRD/handoff documents remain readable.
+
+Read the [complete contract](.agents/skills/md-board-onboarding/references/format.md). General documentation does not need work-item metadata. Invalid work items remain readable in Documents with validation notes and are excluded from board counts.
+
+## Structure belongs to the repository
+
+Hypatia organizes knowledge around the project instead of imposing a source-code layout. Prefer existing conventions. A new documentation space might start with:
+
+```text
+README.md                 Project entry point
+AGENTS.md                 Local instructions for agents
+docs/
+  README.md               Documentation index
+  guides/                 Setup, usage, and working practices
+  decisions/              Architecture and product decisions
+  board/                  Evidence-backed work items
+.agents/skills/
+  md-board-onboarding/    Reusable instructions and validator
+```
+
+The agent can create, revise, or relocate Markdown, update links and indexes, and record unresolved decisions. Moving source-code directories, changing build/deployment configuration, or deleting historical material requires an explicit task that includes those changes. See [repository structure](docs/guides/repository-structure.md).
+
+## Continuous maintenance
+
+1. The **local reader** polls GitHub documents and PRs every minute while its process runs.
+2. Your **local agent** maintains relevant Markdown during implementation using its own authenticated account or API setup.
+3. An **optional GitHub workflow** reviews work items after pushes and daily, using your `OPENAI_API_KEY`, and proposes a documentation-only PR. It does not restructure the repo or merge updates automatically. This workflow is OpenAI/Codex-specific; it does not reuse a personal interactive login.
+
+The [automation guide](docs/guides/agents.md#optional-github-automation) explains activation, scopes, and costs. AI review is disabled until configured. Polling reads existing documents; it does not generate documentation by itself.
+
+## Contribute
+
+Hypatia is licensed under [MIT](LICENSE). Fork it, adapt the workflows, and send a pull request. Read [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md), then run:
+
+```bash
+npm test
+npm run validate
+```
+
+Tests use generated keys and simulated GitHub responses. Live App connections and scheduled AI reviews require your own configuration.

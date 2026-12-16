@@ -1,0 +1,93 @@
+name: MD Board — review work items
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 12 * * *' # 12:00 UTC; GitHub schedules may be delayed.
+  push:
+    branches: [main, master]
+    paths-ignore:
+      - 'docs/board/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: md-board-refresh
+  cancel-in-progress: false
+
+jobs:
+  review:
+    if: vars.MD_BOARD_AI_ENABLED == 'true' && github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      updates: ${{ steps.agent.outputs.final-message }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 100
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Review evidence with read-only access
+        id: agent
+        uses: openai/codex-action@v1
+        with:
+          openai-api-key: ${{ secrets.OPENAI_API_KEY }}
+          permission-profile: ':read-only'
+          allow-bots: true
+          prompt-file: scripts/refresh-prompt.md
+          output-schema: >-
+            {"type":"object","properties":{"updates":{"type":"array","maxItems":20,"items":{"type":"object","properties":{"path":{"type":"string"},"content":{"type":"string"}},"required":["path","content"],"additionalProperties":false}}},"required":["updates"],"additionalProperties":false}
+
+  propose:
+    needs: review
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Check for an existing proposal
+        id: pending
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          count=$(gh pr list --state open --json headRefName --jq '[.[] | select(.headRefName | startswith("codex/md-board-"))] | length')
+          echo "count=$count" >> "$GITHUB_OUTPUT"
+      - name: Validate and apply board documents only
+        if: steps.pending.outputs.count == '0'
+        env:
+          MD_BOARD_UPDATES: ${{ needs.review.outputs.updates }}
+        run: |
+          node scripts/apply-board-updates.mjs
+          node .agents/skills/md-board-onboarding/scripts/validate.mjs .
+      - name: Open an update proposal
+        if: steps.pending.outputs.count == '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          if [ -z "$(git status --porcelain -- docs/board/)" ]; then
+            echo 'No material board changes.'
+            exit 0
+          fi
+          branch="codex/md-board-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          git switch -c "$branch"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- docs/board/
+          git commit -m 'docs: update MD Board work items'
+          git push origin "$branch"
+          cat > "$RUNNER_TEMP/md-board-pr.md" <<'BODY'
+          Update MD Board items using evidence from the repository and recent history.
+
+          The documents passed v1 validation. Review the sources and progress interpretation before merging. The board reflects these documents after they reach the tracked branch.
+          BODY
+          gh pr create --base "$BASE_BRANCH" --head "$branch" --title 'docs: update MD Board work items' --body-file "$RUNNER_TEMP/md-board-pr.md"

@@ -1,0 +1,31 @@
+{
+  "name": "hypatia",
+  "version": "0.1.0",
+  "description": "A local-first knowledge workspace for Markdown, repository structure, and evidence-backed agent workflows.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node test.mjs && node test-format.mjs && node --test test-local.mjs test-markdown.mjs test-pr-links.mjs",
+    "validate": "node .agents/skills/md-board-onboarding/scripts/validate.mjs .",
+    "demo": "node scripts/demo-server.mjs"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Putzeys/docs-board.git"
+  },
+  "homepage": "https://github.com/Putzeys/docs-board#readme",
+  "bugs": {
+    "url": "https://github.com/Putzeys/docs-board/issues"
+  },
+  "keywords": [
+    "markdown",
+    "knowledge-base",
+    "agents",
+    "documentation",
+    "local-first",
+    "github-app"
+  ]
+}

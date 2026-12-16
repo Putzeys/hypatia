@@ -1,14 +1,14 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Docs board</title>
+<title>Hypatia — repository knowledge</title>
 <style>
   :root {
     --bg:#f6f5f2; --surface:#ffffff; --col:#efeee9; --ink:#1a1a1e; --ink2:#3f3f46; --mute:#7a7a85;
     --line:#e4e2dc; --line2:#d6d3cb; --accent:#4f46e5; --accent-soft:#eef0ff;
-    --urg:#dc2626; --alto:#ea6c10; --med:#ca9a04; --menor:#8b8b96;
+    --urg:#dc2626; --high:#ea6c10; --med:#ca9a04; --low:#8b8b96;
     --open:#8b8b96; --doing:#3b82f6; --done:#16a34a;
     --shadow:0 1px 2px rgba(20,20,30,.05), 0 1px 1px rgba(20,20,30,.03);
     --shadow-h:0 6px 18px rgba(20,20,30,.08), 0 2px 4px rgba(20,20,30,.05);
@@ -62,8 +62,8 @@
           cursor:pointer; box-shadow:var(--shadow); transition:box-shadow .15s, transform .15s, border-color .15s; overflow:hidden }
   .card:hover { box-shadow:var(--shadow-h); transform:translateY(-1px); border-color:var(--line2) }
   .card::before { content:""; position:absolute; left:0; top:0; bottom:0; width:3px; background:transparent }
-  .card.p-Urgente::before { background:var(--urg) } .card.p-Alto::before { background:var(--alto) }
-  .card.p-Médio::before { background:var(--med) } .card.p-Menor::before { background:var(--menor) }
+  .card.p-Urgent::before { background:var(--urg) } .card.p-High::before { background:var(--high) }
+  .card.p-Medium::before { background:var(--med) } .card.p-Low::before { background:var(--low) }
   .card.hl { border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft) }
   .card.sel { border-color:var(--accent) }
   .row { display:flex; align-items:center; gap:6px; flex-wrap:wrap }
@@ -71,7 +71,7 @@
   .top .date { margin-left:auto; font-variant-numeric:tabular-nums }
   .type { font-size:10.5px; font-weight:650; letter-spacing:.03em; text-transform:uppercase; padding:1px 6px; border-radius:5px }
   .t-Handoff { color:#7c3aed; background:#f3edff } .t-Spec { color:#2563eb; background:#e9f0ff } .t-PRD { color:#0d9488; background:#e3f7f4 }
-  .t-Change, .t-Ops, .t-Doc { color:var(--ink2); background:var(--col) }
+  .t-Task, .t-Change, .t-Ops, .t-Doc { color:var(--ink2); background:var(--col) }
   @media (prefers-color-scheme: dark) { .t-Handoff{background:#2a1f45} .t-Spec{background:#16264a} .t-PRD{background:#0f302d} }
   .repo { font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:11px }
   .title { font-weight:600; font-size:13.5px; line-height:1.35; color:var(--ink); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden }
@@ -81,8 +81,8 @@
   .status { max-width:62%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; border:1px solid var(--line); border-radius:99px; padding:1px 8px; background:var(--bg) }
   .prio { display:inline-flex; align-items:center; gap:5px; font-size:11px; font-weight:600; color:var(--ink2) }
   .prio::before { content:""; width:7px; height:7px; border-radius:50% }
-  .prio.Urgente{color:var(--urg)} .prio.Urgente::before{background:var(--urg)} .prio.Alto{color:var(--alto)} .prio.Alto::before{background:var(--alto)}
-  .prio.Médio{color:var(--med)} .prio.Médio::before{background:var(--med)} .prio.Menor::before{background:var(--menor)}
+  .prio.Urgent{color:var(--urg)} .prio.Urgent::before{background:var(--urg)} .prio.High{color:var(--high)} .prio.High::before{background:var(--high)}
+  .prio.Medium{color:var(--med)} .prio.Medium::before{background:var(--med)} .prio.Low::before{background:var(--low)}
   .avatars { margin-left:auto; display:flex }
   .av { width:20px; height:20px; border-radius:50%; display:grid; place-items:center; font-size:9.5px; font-weight:700; color:#fff;
         border:2px solid var(--surface); margin-left:-5px; text-transform:uppercase }
@@ -116,84 +116,250 @@
   #repos label:hover { background:var(--bg) }
   .err { color:var(--urg) }
   @media (max-width:900px) { main { grid-template-columns:1fr } .col { max-height:none } body { display:block } }
+
+  /* Project overview: readable content, details on demand. */
+  [hidden] { display:none !important }
+  body { height:auto; min-height:100%; font-size:14px }
+  header { padding:16px 32px; background:var(--surface); position:static }
+  .brand { font-size:17px; margin-right:auto } .logo { width:30px; height:30px }
+  #sync { margin-left:0 } #sync .err { max-width:300px; overflow-wrap:anywhere }
+  .workspace { width:100%; max-width:1600px; margin:auto; padding:34px 32px 0 }
+  .eyebrow { color:var(--accent); text-transform:uppercase; letter-spacing:.12em; font-size:11px; font-weight:750 }
+  h1 { font-size:clamp(26px,3vw,36px); letter-spacing:-.045em; line-height:1.15; margin:10px 0 }
+  .intro { color:var(--ink2); margin:0; max-width:680px; line-height:1.7 }
+  .overview { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin:26px 0 }
+  .metric { text-align:left; border:1px solid var(--line); background:var(--surface); border-radius:14px; padding:17px 20px; cursor:pointer; color:var(--ink2); transition:.15s }
+  .metric:hover { border-color:var(--accent); transform:translateY(-2px) }
+  .metric strong { display:block; font-size:30px; line-height:1.3; color:var(--ink); letter-spacing:-.04em }
+  .metric small { display:block; margin-top:5px; color:var(--mute) }
+  .metric[aria-pressed="true"] { border-color:var(--accent); background:var(--accent-soft) }
+  .metric.attention strong { color:var(--high) }
+  .toolbar { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin:0 0 14px }
+  .search { max-width:none; flex:1 1 240px } .search input,.ctl,.btn { padding-top:10px; padding-bottom:10px }
+  .view-note { display:flex; flex-wrap:wrap; align-items:center; gap:12px; color:var(--mute); font-size:12px; margin-bottom:12px }
+  .view-note .toggle { margin-left:auto }
+  .text-btn { border:0; background:none; padding:4px; color:var(--accent); cursor:pointer }
+  main { grid-template-columns:repeat(3,minmax(0,1fr)); width:100%; max-width:1600px; margin:0 auto; padding:0 32px 32px; align-items:start; gap:18px; flex:1 }
+  .col { border:0; border-radius:16px; padding:6px; min-width:0 }
+  .col-h { font-size:14px; padding:12px 12px 2px }
+  .col-help { color:var(--mute); font-size:12px; padding:0 12px 14px }
+  .col-b { overflow:visible; padding:0 6px 8px; gap:12px }
+  .card { padding:16px; border-radius:12px } .card::before { width:4px }
+  .top { margin-bottom:10px; gap:8px } .title { font-size:15px; line-height:1.5; letter-spacing:-.015em }
+  .desc { margin-top:7px; line-height:1.6 } .foot { padding-top:10px; border-top:1px solid var(--line); margin-top:14px; gap:8px }
+  .owner { color:var(--ink2); display:flex; align-items:center; gap:7px; margin-top:12px; font-size:12px }
+  .owner.missing { color:var(--high) }
+  .next { padding:10px 12px; background:var(--bg); border-radius:8px; margin-top:12px; font-size:12px; color:var(--ink2); overflow-wrap:anywhere }
+  .next b { display:block; color:var(--mute); font-size:10px; text-transform:uppercase; letter-spacing:.06em; margin-bottom:3px }
+  .next span { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden }
+  .blocked { color:var(--high); background:var(--bg); padding:8px 10px; border-radius:8px; margin-top:10px; font-size:12px }
+  .format-tag { color:var(--accent); font-size:10px }
+  .format-example { white-space:pre-wrap; overflow-wrap:anywhere; padding:16px; border:1px solid var(--line); background:var(--bg); border-radius:10px; font-size:12px; line-height:1.7 }
+  .pending-list { padding-left:20px; color:var(--ink2) } .pending-list li { margin:10px 0; overflow-wrap:anywhere }
+  .pending-list .prio { margin-right:6px }
+  .banner { border:1px solid var(--line); background:var(--accent-soft); border-radius:10px; padding:12px 16px; margin-bottom:20px; color:var(--ink2); font-size:13px }
+  .empty { padding:30px 12px; line-height:1.8 }
+  #setup { margin:36px auto; max-width:700px; padding:32px; width:calc(100% - 32px) }
+  #setup h2 { font-size:26px; letter-spacing:-.03em } .steps { padding-left:22px; color:var(--ink2) } .steps li { padding:5px 0 }
+  #setup textarea { height:100px } #setup label { display:block; font-weight:600; margin:20px 0 8px }
+  #panel { width:min(560px,100%) } .ph { z-index:1 } .props dd { overflow-wrap:anywhere }
+  :focus-visible { outline:3px solid var(--accent); outline-offset:3px }
+  footer { padding:0 32px 22px; color:var(--mute); font-size:12px; text-align:center }
+  @media (min-width:901px) { main.without-done { grid-template-columns:repeat(2,minmax(0,1fr)) } }
+  @media (max-width:900px) { main { grid-template-columns:1fr } .overview { grid-template-columns:repeat(2,1fr) } }
+  @media (max-width:600px) { header { padding:14px 16px } #sync { order:3; width:100% } .workspace { padding:26px 16px 0 } main { padding:0 16px 24px } .overview { gap:8px; margin:20px 0 } .metric { padding:14px } .metric small { font-size:11px } .toolbar .ctl { flex:1; min-width:0; width:100% } .search { flex-basis:100% } #setup { padding:24px } .view-note .toggle { margin-left:0 } }
+
+  .views { display:flex; gap:6px; border-bottom:1px solid var(--line); background:var(--surface); padding:0 32px }
+  .view-tab { padding:14px 18px; background:none; border:0; border-bottom:2px solid transparent; color:var(--mute); cursor:pointer; font-weight:600 }
+  .view-tab[aria-selected="true"] { color:var(--accent); border-bottom-color:var(--accent) }
+  #documentCount { font-size:11px; padding:2px 6px; margin-left:4px; border-radius:8px; background:var(--col) }
+  .setup-input { width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:8px; background:var(--bg) }
+  #setup details { margin:16px 0; color:var(--ink2) } #setup summary { cursor:pointer }
+  .doc-workspace { display:grid; grid-template-columns:290px minmax(0,1fr); max-width:1600px; margin:0 auto; width:100%; flex:1; min-height:calc(100vh - 128px) }
+  .doc-sidebar { padding:26px 20px; border-right:1px solid var(--line); background:var(--surface); min-width:0 }
+  .doc-sidebar h2 { font-size:23px; letter-spacing:-.03em; margin:6px 0 }
+  .doc-sidebar .search { display:block; margin:18px 0 10px } .doc-sidebar .search input { padding-left:10px; font-size:12px }
+  #docRepo { width:100%; font-size:12px } .doc-list { margin-top:20px; max-height:calc(100vh - 360px); overflow:auto }
+  .doc-project { margin-bottom:18px } .doc-project summary { cursor:pointer; font-size:12px; font-weight:650; overflow-wrap:anywhere }
+  .doc-project .count { float:right; margin:0 4px }
+  .doc-folder { font-size:10px; text-transform:uppercase; letter-spacing:.06em; color:var(--mute); margin:15px 8px 5px; overflow-wrap:anywhere }
+  .doc-file { width:100%; text-align:left; background:none; border:1px solid transparent; border-radius:8px; cursor:pointer; padding:9px; font-size:12px; color:var(--ink2); line-height:1.5; overflow-wrap:anywhere }
+  .doc-file:hover { background:var(--bg) } .doc-file.active { background:var(--accent-soft); color:var(--accent); border-color:var(--line) }
+  .doc-file small,.reference-link small { display:block; color:var(--mute); font-size:10px; margin-top:3px }
+  .doc-main { padding:28px 36px 64px; min-width:0; max-width:100% }
+  .reader-empty { max-width:500px; margin:14vh auto; text-align:center; color:var(--ink2); line-height:1.8 }
+  .reader-empty h2 { color:var(--ink); font-size:26px; letter-spacing:-.03em }
+  .reader-header { padding:0 0 22px; position:static; background:none; border-bottom:1px solid var(--line); backdrop-filter:none; align-items:flex-start; justify-content:space-between }
+  .breadcrumb { color:var(--ink2); font-size:12px; overflow-wrap:anywhere; margin-bottom:5px }
+  .reader-header .btn { font-size:11px; white-space:nowrap }
+  .markdown-body { padding:20px 0; max-width:900px; font-size:14px; line-height:1.85; color:var(--ink2); overflow-wrap:anywhere }
+  .markdown-body h1,.markdown-body h2,.markdown-body h3,.markdown-body h4 { color:var(--ink); line-height:1.4; letter-spacing:-.02em; margin:28px 0 12px }
+  .markdown-body h1 { font-size:30px; margin-top:8px } .markdown-body h2 { font-size:23px; border-bottom:1px solid var(--line); padding-bottom:8px }
+  .markdown-body p { margin:12px 0 } .markdown-body li { margin:6px 0 } .markdown-body ul,.markdown-body ol { padding-left:24px }
+  .markdown-body code { font-size:12px; padding:2px 5px; background:var(--col); color:var(--ink); border-radius:4px }
+  .markdown-body pre { padding:18px; border:1px solid var(--line); border-radius:10px; background:var(--surface); overflow:auto; line-height:1.65 }
+  .markdown-body pre code { padding:0; background:none; white-space:pre; overflow-wrap:normal }
+  .markdown-body blockquote { border-left:3px solid var(--accent); padding:8px 16px; margin:16px 0; background:var(--accent-soft); border-radius:0 8px 8px 0 }
+  .markdown-body hr { border:0; border-top:1px solid var(--line); margin:24px 0 }
+  .table-scroll { overflow:auto; margin:18px 0 } .markdown-body table { border-collapse:collapse; width:100%; font-size:12px }
+  .markdown-body td,.markdown-body th { padding:10px 12px; text-align:left; border:1px solid var(--line) } .markdown-body th { background:var(--col); color:var(--ink) }
+  .task-marker { color:var(--accent); font-size:16px }
+  .doc-references { max-width:900px; border-top:1px solid var(--line); padding-top:22px; margin-top:20px }
+  .doc-references h3 { font-size:13px; color:var(--ink2) }
+  .reference-link { display:block; text-align:left; cursor:pointer; width:100%; padding:12px; margin:8px 0; background:var(--surface); border:1px solid var(--line); border-radius:9px; color:var(--accent) }
+  @media (max-width:900px) { .doc-workspace { grid-template-columns:230px minmax(0,1fr) } .doc-main { padding:22px } }
+  @media (max-width:600px) { .views { padding:0 16px } .doc-workspace { grid-template-columns:1fr } .doc-sidebar { border-right:0; border-bottom:1px solid var(--line); padding:20px 16px } .doc-list { max-height:220px } .doc-main { padding:22px 16px } .reader-empty { margin:40px auto } .markdown-body h1 { font-size:25px } }
+  .merge-badge { display:inline-block; font-size:10px; font-weight:600; border-radius:6px; padding:3px 6px; white-space:normal }
+  .merge-badge.verified { color:var(--done); background:color-mix(in srgb,var(--done) 10%,var(--surface)) }
+  .merge-badge.unverified { color:var(--high); background:color-mix(in srgb,var(--high) 10%,var(--surface)) }
+  .pr-detail { display:block; font-size:11px; color:var(--mute); margin-top:5px; line-height:1.6 }
+  .li .t:has(.pr-detail) { white-space:normal; overflow-wrap:anywhere }
 </style>
 </head>
 <body>
 <header>
-  <div class="brand"><span class="logo"><i></i><i></i><i></i></span>Docs board</div>
-  <label class="search"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-    <input id="q" placeholder="Buscar título, escopo, SPEC-063…"></label>
-  <select id="fRepo" class="ctl"><option value="">Todos os repos</option></select>
-  <select id="fType" class="ctl"><option value="">Todos os tipos</option></select>
-  <select id="fWho" class="ctl"><option value="">Qualquer responsável</option></select>
-  <label class="toggle"><input type="checkbox" id="fDone"> Mostrar feitos</label>
-  <span id="sync"></span>
-  <button id="cfg" class="btn">Repos e tokens</button>
+  <div class="brand"><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span>Hypatia</div>
+  <span id="sync" role="status" aria-live="polite"></span>
+  <button id="refresh" class="btn" hidden>Refresh</button>
+  <button id="help" class="btn">How it works</button>
+  <button id="cfg" class="btn">Configure projects</button>
 </header>
 
-<section id="setup" hidden>
-  <h2>Conectar ao GitHub</h2>
-  <p>Cole um ou mais tokens, um por linha. Use tokens <b>fine-grained, só leitura</b>
-    (Contents, Pull requests e Metadata: Read). Fine-grained vale para um dono só: um token para a sua
-    conta e outro para cada organização. Os tokens ficam só neste navegador.</p>
-  <textarea id="tokens" placeholder="github_pat_..."></textarea>
-  <p class="row"><button id="loadRepos" class="btn">Listar repositórios</button> <span id="setupMsg"></span></p>
+<nav id="views" class="views" hidden role="tablist" aria-label="Workspace views">
+  <button id="boardTab" role="tab" aria-selected="true" aria-controls="board" class="view-tab">Board</button>
+  <button id="documentsTab" role="tab" aria-selected="false" aria-controls="documents" class="view-tab">Documents <span id="documentCount">0</span></button>
+</nav>
+<section id="setup" hidden aria-labelledby="setupTitle">
+  <span class="eyebrow">One local workspace · all your repositories</span>
+  <h2 id="setupTitle">Connect once. Follow everything.</h2>
+  <p>Your board and document library share one GitHub connection. Install your App on the three repositories, then select them below.</p>
+  <div id="localHint" class="banner" hidden>Start Hypatia with <code>npm start</code>, then open <a href="http://127.0.0.1:4173">http://127.0.0.1:4173</a>. No npm install is needed. This static page can still show the demo.</div>
+  <label for="authType">Connection</label>
+  <select id="authType" class="ctl"><option value="github-app">GitHub App (recommended)</option><option value="pat">Personal access token</option></select>
+  <div id="appFields">
+    <label for="appId">App ID or client ID</label><input class="setup-input" id="appId" placeholder="Your GitHub App ID" autocomplete="off">
+    <label for="keyFile">Private key file on this computer</label><input class="setup-input" id="keyFile" placeholder="/absolute/path/to/your-app.private-key.pem" autocomplete="off">
+    <p class="none">Enter the file path, not the key contents. The local process reads the key and refreshes installation tokens automatically. Nothing to paste again each hour.</p>
+    <details><summary>Specific installations (optional)</summary><label for="installationIds">Installation IDs</label><input class="setup-input" id="installationIds" placeholder="Leave blank to discover your App installations"></details>
+  </div>
+  <div id="patFields" hidden>
+    <label for="patToken">Read-only personal access token</label><input type="password" class="setup-input" id="patToken" placeholder="github_pat_..." autocomplete="off">
+    <p class="none">Use Contents, Pull requests, and Metadata: Read for the repositories you select. For different owners, use the App installed on each account.</p>
+  </div>
+  <p class="none">Connection settings are saved locally in <code>.md-board/config.json</code>, excluded from Git. Credentials are never returned to the browser or saved in browser storage.</p>
+  <p class="row"><button id="loadRepos" class="btn">Find repositories</button> <span id="setupMsg" role="status"></span></p>
   <div id="repos"></div>
-  <p><button id="save" class="btn primary">Salvar e abrir o board</button></p>
+  <p class="row"><button id="save" class="btn primary">Save and open workspace</button><button id="cancelSetup" class="btn" hidden>Back to workspace</button></p>
+  <hr style="border:0;border-top:1px solid var(--line);margin:24px 0">
+  <p>Explore the board and document library with fictional data.</p>
+  <button id="demo" class="btn">Explore demo →</button>
 </section>
 
-<main id="board" hidden>
-  <section class="col"><div class="col-h"><span class="sd" style="background:var(--open)"></span>Aberto<span class="count" id="n0"></span></div><div class="col-b" id="c0"></div></section>
-  <section class="col"><div class="col-h"><span class="sd" style="background:var(--doing)"></span>Em andamento<span class="count" id="n1"></span></div><div class="col-b" id="c1"></div></section>
-  <section class="col"><div class="col-h"><span class="sd" style="background:var(--done)"></span>Feito<span class="count" id="n2"></span></div><div class="col-b" id="c2"></div></section>
+<section id="workspace" class="workspace" hidden aria-labelledby="pageTitle">
+  <div id="connectionNotice" class="banner" hidden role="status"></div>
+  <div id="demoBanner" class="banner" hidden><b>Demo mode.</b> The data below is fictional. Connect your repositories to see real work.</div>
+  <span class="eyebrow">Project overview</span>
+  <h1 id="pageTitle">What needs to move forward?</h1>
+  <p class="intro">See what needs doing, follow work in progress, and find where your attention matters.</p>
+  <div class="overview" aria-label="Summary and quick filters">
+    <button class="metric" data-view="all" aria-pressed="true"><strong id="mActive">0</strong>Open items<small>All work that is still active</small></button>
+    <button class="metric attention" data-view="priority" aria-pressed="false"><strong id="mPriority">0</strong>Needs attention<small>Urgent, high priority, or blocked</small></button>
+    <button class="metric" data-view="unassigned" aria-pressed="false"><strong id="mUnassigned">0</strong>Unassigned<small>Items that need an owner</small></button>
+    <button class="metric" data-view="doing" aria-pressed="false"><strong id="mDoing">0</strong>In progress<small>Work that has already started</small></button>
+  </div>
+  <div class="toolbar" aria-label="Filter documents">
+    <label class="search"><input id="q" aria-label="Search documents and tasks" placeholder="Search topics, tasks, or documents…"></label>
+    <select id="fRepo" class="ctl" aria-label="Project"><option value="">All projects</option></select>
+    <select id="fType" class="ctl" aria-label="Document type"><option value="">All types</option></select>
+    <select id="fWho" class="ctl" aria-label="Owner"><option value="">All owners</option></select>
+  </div>
+  <div class="view-note"><span id="resultCount" role="status"></span><button id="clearFilters" class="text-btn">Clear filters</button><label class="toggle"><input type="checkbox" id="fDone"> Include closed</label></div>
+</section>
+<main id="board" hidden aria-label="Work by stage">
+  <section class="col"><div class="col-h"><span class="sd" style="background:var(--open)"></span>To do<span class="count" id="n0"></span></div><div class="col-help">Tasks and proposals that have not started</div><div class="col-b" id="c0"></div></section>
+  <section class="col"><div class="col-h"><span class="sd" style="background:var(--doing)"></span>In progress<span class="count" id="n1"></span></div><div class="col-help">Being implemented, reviewed, or verified</div><div class="col-b" id="c1"></div></section>
+  <section class="col" id="doneColumn"><div class="col-h"><span class="sd" style="background:var(--done)"></span>Closed<span class="count" id="n2"></span></div><div class="col-help">Done, canceled, or discarded · check the status</div><div class="col-b" id="c2"></div></section>
 </main>
+<footer id="boardFooter" hidden>Reading documentation from docs/ · Open a card for context and its source on GitHub.</footer>
+<section id="documents" class="doc-workspace" hidden aria-label="Document library">
+  <aside class="doc-sidebar">
+    <span class="eyebrow">Knowledge base</span><h2>Documents</h2>
+    <p class="none">README and docs/ from every connected repository.</p>
+    <label class="search"><input id="docSearch" type="search" aria-label="Search documents" placeholder="Search titles, paths, or content…"></label>
+    <select id="docRepo" class="ctl" aria-label="Document repository"><option value="">All repositories</option></select>
+    <div id="docList" class="doc-list"></div>
+  </aside>
+  <div class="doc-main">
+    <div id="docNotice" class="banner" hidden role="status"></div>
+    <div id="docEmpty" class="reader-empty"><span class="eyebrow">A shared view of your project</span><h2>Find the context behind the work.</h2><p>Choose a document to read it here. Links to available documents open in this library.</p></div>
+    <article id="docReader" hidden>
+      <header class="reader-header"><div><div id="docBreadcrumb" class="breadcrumb"></div><span id="docKind" class="none"></span></div><a id="docSource" class="btn" target="_blank" rel="noopener">Open on GitHub ↗</a></header>
+      <div id="docBody" class="markdown-body" tabindex="-1"></div>
+      <section class="doc-references"><h3>Resolved by · merge verification</h3><div id="docResolution"></div><h3>Related pull requests</h3><div id="docPullRequests"></div></section>
+      <section class="doc-references"><h3>Referenced by</h3><div id="docBacklinks"></div></section>
+    </article>
+  </div>
+</section>
 <div id="scrim"></div>
-<aside id="panel"></aside>
+<aside id="panel" role="dialog" aria-modal="true" aria-label="Document details" hidden tabindex="-1"></aside>
 
+<script src="./markdown.js"></script>
 <script>
-// ponytail: tudo no navegador, sem servidor. Só lê; editar é no GitHub, pelo link de cada card.
-const API = "https://api.github.com";
+// Read-only workspace. A local process keeps GitHub credentials off the browser.
 const POLL_MS = 60_000;
-const LS = { tokens: "db.tokens", repos: "db.repos", meta: "db.meta" };
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
 
-// ---------- parsing (puro, testado em test.mjs) ----------
-const FIELDS = { status:"Status", escopo:"Escopo", proposta:"Proposta", time:"Time", responsavel:"Responsável", relacionados:"Relacionados" };
-const PRIOS = ["Urgente", "Alto", "Médio", "Menor"];
+// ---------- parsing (pure, covered by test.mjs and test-format.mjs) ----------
+const FIELDS = {
+  status: ["Status"], scope: ["Scope", "Escopo"], proposal: ["Proposal", "Proposta"],
+  team: ["Team", "Time"], owner: ["Owner", "Responsável"], related: ["Related", "Relacionados"],
+  priority: ["Priority", "Prioridade"], updated: ["Updated", "Atualizado"], blocker: ["Blocker", "Bloqueio"], resolvedBy: ["Resolved by"]
+};
+const PRIOS = ["Urgent", "High", "Medium", "Low"];
+const PRIORITY_ALIASES = { urgent: "Urgent", high: "High", medium: "Medium", low: "Low", urgente: "Urgent", alto: "High", alta: "High", "médio": "Medium", "média": "Medium", menor: "Low", baixa: "Low" };
+const STATUS_ALIASES = { "a fazer": "todo", "em andamento": "in_progress", bloqueado: "blocked", "concluído": "done", cancelado: "canceled" };
+const STATUS_LABELS = { todo: "To do", in_progress: "In progress", blocked: "Blocked", done: "Done", canceled: "Canceled" };
 
 function field(head, label) {
-  // "- **Status:** x" (handoff), "**Status:** x · ..." (PRD), "Status: x. ..." (spec)
+  // Accept plain metadata and legacy bold/bulleted headers.
   const m = head.match(new RegExp(`^(?:[-*]\\s+)?(?:\\*\\*)?${label}:(?:\\*\\*)?[ \\t]*(.+)$`, "mi"))
          || head.match(new RegExp(`\\*\\*${label}:\\*\\*[ \\t]*([^·\\n]+)`, "i"));
   return m ? m[1].replace(/\*\*/g, "").split(/\s·\s/)[0].trim() : "";
 }
+function readField(head, labels) { return labels.map((label) => field(head, label)).find(Boolean) || ""; }
+function normalizeStatus(status) { return STATUS_ALIASES[status.toLowerCase()] || status.toLowerCase(); }
+function statusLabel(d) { return d.format ? STATUS_LABELS[normalizeStatus(d.status)] || d.status : d.status; }
 
 function bucket(status, path) {
-  const s = status.toLowerCase().replace(/n[ãa]o (foi |est[áa] )?\S+/g, "");
-  if (/em andamento|em review|em implementa|no branch|em parte|parte a|parcial|em homologa/.test(s)) return 1;
-  if (/^complet|implementad|em produ|em vigor|corrigid|conclu|resolvid|entregue|mergead|cancelad|descartad|abortad|na `?main/.test(s)) return 2;
-  if (!s && /conclu/i.test(path)) return 2;
+  const canonical = normalizeStatus(status);
+  if (canonical === "in_progress") return 1;
+  if (["done", "canceled"].includes(canonical)) return 2;
+  if (["todo", "blocked"].includes(canonical)) return 0;
+  const s = status.toLowerCase().replace(/n[ãa]o (foi |est[áa] )?\S+/g, "").replace(/not (?:yet )?\w+/g, "");
+  if (/in progress|in review|in implementation|on (?:the )?branch|partial|em andamento|em review|em implementa|no branch|em parte|parte a|parcial|em homologa/.test(s)) return 1;
+  if (/^complet|^done|^closed|^cancel|^discard|^abort|^resolved|^delivered|^merged|implementad|em produ|em vigor|corrigid|conclu|resolvid|entregue|mergead|descartad|abortad|na `?main/.test(s)) return 2;
+  if (!s && /conclu|completed/i.test(path)) return 2;
   return 0;
 }
 
-// Prioridade mais alta entre os bullets "- **Urgente.** ..." que ainda não têm a linha "→" de fechamento.
-function openPriority(text) {
-  const lines = text.split("\n");
-  let best = -1;
+function openItems(text) {
+  const lines = stripCode(text).split("\n"), items = [];
   for (let i = 0; i < lines.length; i++) {
-    const m = lines[i].match(/^\s*-\s+\*\*(Urgente|Alto|Médio|Menor)\.\*\*/);
-    if (!m) continue;
+    const priority = lines[i].match(/^\s*-\s+\*\*(Urgent|High|Medium|Low|Urgente|Alto|Médio|Menor)\.\*\*\s*(.*)/);
+    const task = lines[i].match(/^\s*[-*]\s+\[ \]\s+(.+)/);
+    if (!priority && !task) continue;
     let closed = false;
-    for (let j = i + 1; j < lines.length && !/^\s*-\s/.test(lines[j]) && !/^#/.test(lines[j]); j++)
+    for (let j = i + 1; j < lines.length && !/^\s*[-*]\s/.test(lines[j]) && !/^#/.test(lines[j]); j++)
       if (/^\s*→/.test(lines[j])) { closed = true; break; }
-    const p = PRIOS.indexOf(m[1]);
-    if (!closed && (best < 0 || p < best)) best = p;
+    if (!closed) items.push({ priority: priority ? PRIORITY_ALIASES[priority[1].toLowerCase()] : "", text: (priority ? priority[2] : task[1]).replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/[*`]/g, "").trim() });
   }
-  return best < 0 ? "" : PRIOS[best];
+  return items.sort((a, b) => (a.priority ? PRIOS.indexOf(a.priority) : 9) - (b.priority ? PRIOS.indexOf(b.priority) : 9));
 }
+function openPriority(text) { return openItems(text).find((item) => item.priority)?.priority || ""; }
 
 function docType(path) {
+  if (/^docs\/board\/MDB-\d+/i.test(path)) return "Task";
   if (/handoffs\//.test(path)) return "Handoff";
   if (/(^|\/)SPEC-\d+/i.test(path)) return "Spec";
   if (/(^|\/)PRD-\d+/i.test(path)) return "PRD";
@@ -201,128 +367,161 @@ function docType(path) {
   if (/\/ops\//.test(path)) return "Ops";
   return "Doc";
 }
-
 function docId(path) {
-  const m = path.match(/(SPEC|PRD)-\d+/i);
+  const m = path.match(/(SPEC|PRD|MDB)-\d+/i);
   return m ? m[0].toUpperCase() : path.split("/").pop().replace(/\.md$/, "");
 }
-
-const ID_RE = /\b(SPEC|PRD)-\d+\b/gi;
+const ID_RE = /\b(SPEC|PRD|MDB)-\d+\b/gi;
+function stripCode(text) {
+  let fence = "";
+  return text.replace(/\r\n/g, "\n").split("\n").map((line) => {
+    const marker = line.match(/^\s{0,3}(`{3,}|~{3,})/);
+    if (marker) {
+      if (!fence) fence = marker[1];
+      else if (marker[1][0] === fence[0] && marker[1].length >= fence.length) fence = "";
+      return "";
+    }
+    return fence ? "" : line;
+  }).join("\n");
+}
 function parseDoc(path, text) {
+  text = stripCode(text);
   const head = text.split("\n").slice(0, 20).join("\n");
-  const status = field(head, FIELDS.status).split(/\.\s/)[0].replace(/\.$/, "");
-  if (!status && !/handoffs\//.test(path)) return null; // só entra no board o que tem status
+  const status = field(head, "Status").split(/\.\s/)[0].replace(/\.$/, "");
+  if (!status && !/handoffs\//.test(path)) return null;
   const meta = { path, id: docId(path), type: docType(path),
     title: (text.match(/^#\s+(.+)$/m) || [, docId(path)])[1].trim(),
-    date: (path.match(/\d{4}-\d{2}-\d{2}/) || head.match(/\d{4}-\d{2}-\d{2}/) || [""])[0],
-    status, bucket: bucket(status, path), prio: openPriority(text),
+    format: field(head, "MD Board") === "1",
+    date: readField(head, FIELDS.updated) || (path.match(/\d{4}-\d{2}-\d{2}/) || head.match(/\d{4}-\d{2}-\d{2}/) || [""])[0],
+    status, bucket: bucket(status, path), prio: openPriority(text), pending: openItems(text),
     mentions: [...new Set((text.match(ID_RE) || []).map((x) => x.toUpperCase()))] };
-  for (const [k, label] of Object.entries(FIELDS)) if (k !== "status") meta[k] = field(head, label);
-  meta.mentions = meta.mentions.filter((x) => x !== meta.id);
+  for (const [key, labels] of Object.entries(FIELDS)) if (key !== "status") meta[key] = readField(head, labels);
+  if (meta.format) {
+    const tasks = text.match(/^## (?:Tasks|Pendências)\n([\s\S]*?)(?=^## |$(?![\s\S]))/m)?.[1] || "";
+    meta.pending = openItems(tasks).filter((item) => !item.priority);
+    meta.prio = PRIORITY_ALIASES[meta.priority.toLowerCase()] || "";
+    if (["unassigned", "a definir"].includes(meta.owner.toLowerCase())) meta.owner = "";
+  }
+  meta.blocked = normalizeStatus(status) === "blocked";
+  meta.mentions = meta.mentions.filter((id) => id !== meta.id);
   return meta;
 }
-if (typeof module !== "undefined") module.exports = { parseDoc, bucket, openPriority, field };
+if (typeof module !== "undefined") module.exports = { parseDoc, bucket, openPriority, openItems, field, statusLabel };
 
-// ---------- GitHub ----------
-const state = { docs: [], prs: [], heads: {}, lastSync: 0, error: "" };
-const metaCache = JSON.parse(localStorage.getItem(LS.meta) || "{}"); // blob sha -> meta|null
-
-async function gh(token, path, raw = false) {
-  const r = await fetch(path.startsWith("http") ? path : API + path, { headers: {
-    Authorization: `Bearer ${token}`, Accept: raw ? "application/vnd.github.raw" : "application/vnd.github+json" } });
-  if (!r.ok) throw new Error(`${r.status} em ${path}`);
-  return raw ? r.text() : r.json();
+// ---------- GitHub (through the local process) ----------
+const state = { docs: [], files: [], prs: [], lastSync: 0, error: "", view: "all", tab: "board", demo: false, demoServer: false, configuring: false, syncing: false, localAvailable: false, settings: null, csrf: "", formatIssues: [], prWarnings: [] };
+async function localRequest(path, options = {}) {
+  const response = await fetch(path, { ...options, headers: { ...(options.body ? { "Content-Type": "application/json", "X-MD-Board-CSRF": state.csrf } : {}), ...options.headers } });
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || "The local request failed.");
+  return data;
 }
-
-async function pool(items, n, fn) {
-  const out = []; let i = 0;
-  await Promise.all(Array.from({ length: n }, async () => { while (i < items.length) { const k = i++; out[k] = await fn(items[k]); } }));
-  return out;
-}
-
-async function listRepos(tokens) {
-  const all = [];
-  for (const t of tokens) {
-    for (let page = 1; page < 10; page++) {
-      const rs = await gh(t, `/user/repos?per_page=100&sort=pushed&page=${page}`);
-      rs.forEach((r) => all.push({ full: r.full_name, token: t, branch: r.default_branch, pushed: r.pushed_at }));
-      if (rs.length < 100) break;
-    }
-  }
-  const seen = new Set();
-  return all.filter((r) => !seen.has(r.full) && seen.add(r.full));
-}
-
-async function loadRepo(repo) {
-  const ref = await gh(repo.token, `/repos/${repo.full}/git/ref/heads/${repo.branch}`);
-  const sha = ref.object.sha;
-  const prs = await gh(repo.token, `/repos/${repo.full}/pulls?state=open&per_page=100`);
-  if (state.heads[repo.full]?.sha === sha) return { docs: state.heads[repo.full].docs, prs };
-  const tree = await gh(repo.token, `/repos/${repo.full}/git/trees/${sha}?recursive=1`);
-  const files = tree.tree.filter((f) => f.type === "blob" && /^docs\/.+\.md$/i.test(f.path) && !/README\.md$/i.test(f.path));
-  const docs = (await pool(files, 8, async (f) => {
-    if (!(f.sha in metaCache)) metaCache[f.sha] = parseDoc(f.path, await gh(repo.token, `/repos/${repo.full}/git/blobs/${f.sha}`, true));
-    const m = metaCache[f.sha];
-    return m && { ...m, repo: repo.full, url: `https://github.com/${repo.full}/blob/${repo.branch}/${m.path}` };
-  })).filter(Boolean);
-  state.heads[repo.full] = { sha, docs };
-  return { docs, prs };
-}
-
-async function sync() {
-  const repos = JSON.parse(localStorage.getItem(LS.repos) || "[]");
-  const tokens = JSON.parse(localStorage.getItem(LS.tokens) || "[]");
-  if (!repos.length || !tokens.length) return showSetup();
-  $("sync").innerHTML = `<span class="dot busy"></span>atualizando…`;
+async function initializeLocal() {
   try {
-    const res = await Promise.all(repos.map(loadRepo));
-    state.docs = res.flatMap((r) => r.docs);
-    state.prs = res.flatMap((r, i) => r.prs.map((p) => ({ repo: repos[i].full, number: p.number, title: p.title, url: p.html_url,
-      author: p.user.login, mentions: [...new Set(((p.title || "") + " " + (p.body || "")).match(ID_RE) || [])].map((x) => x.toUpperCase()) })));
-    state.error = ""; state.lastSync = Date.now();
-    localStorage.setItem(LS.meta, JSON.stringify(metaCache));
-  } catch (e) { state.error = e.message; }
-  render();
+    const data = await localRequest("/api/config");
+    if (typeof data.csrf !== "string") throw new Error("No local server");
+    state.localAvailable = true; state.demoServer = !!data.demo; $("cfg").disabled = state.demoServer; state.csrf = data.csrf; state.settings = data.config;
+    if (data.configured) return sync();
+  } catch { state.localAvailable = false; }
+  showSetup();
+}
+async function sync(force = false) {
+  if (state.demo || state.configuring || state.syncing || !state.localAvailable) return;
+  state.syncing = true; $("sync").innerHTML = `<span class="dot busy"></span>Refreshing…`;
+  try {
+    const data = await localRequest(force ? "/api/snapshot?refresh=1" : "/api/snapshot");
+    if (!data.configured) { state.syncing = false; return showSetup(); }
+    if (state.demo) { state.syncing = false; return; }
+    state.files = data.repos.flatMap((repo) => repo.files);
+    state.formatIssues = data.repos.flatMap((repo) => (repo.formatIssues || []).map((issue) => ({ ...issue, repo: repo.full })));
+    const invalid = new Set(state.formatIssues.map((issue) => issue.repo + ":" + issue.path));
+    state.docs = state.files.filter((file) => !invalid.has(file.repo + ":" + file.path)).map((file) => { const parsed = parseDoc(file.path, file.text); return parsed && { ...parsed, repo: file.repo, url: file.url, resolution: file.resolution }; }).filter(Boolean);
+    state.prs = data.repos.flatMap((repo) => repo.prs).map((pr) => ({ ...pr, mentions: [...new Set((pr.title + " " + pr.body).match(ID_RE) || [])].map((id) => id.toUpperCase()) }));
+    state.prWarnings = data.repos.flatMap((repo) => (repo.prWarnings || []).map((message) => repo.full + ": " + message));
+    state.error = data.errors.map((error) => `${error.repo ? error.repo + ": " : ""}${error.message}`).join(" · ");
+    state.lastSync = data.lastAttempt || Date.now();
+  } catch (error) { state.error = error.message; }
+  state.syncing = false;
+  if (!state.configuring && !state.demo) render();
 }
 
 // ---------- UI ----------
 function key(d) { return d.repo + ":" + d.id; }
 function related(d) {
-  const ids = new Set([...d.mentions, ...(d.relacionados.match(ID_RE) || []).map((x) => x.toUpperCase())]);
+  const ids = new Set([...d.mentions, ...(d.related.match(ID_RE) || []).map((x) => x.toUpperCase())]);
   const out = state.docs.filter((o) => o.repo === d.repo && o !== d && (ids.has(o.id) || o.mentions.includes(d.id)));
   return out;
 }
-function prsFor(d) { return state.prs.filter((p) => p.repo === d.repo && p.mentions.includes(d.id)); }
+function prsFor(d) { return state.files.find((file) => file.repo === d.repo && file.path === d.path)?.prLinks || []; }
+function resolutionMarkup(file) {
+  const resolution = file?.resolution;
+  if (!resolution?.declared) return '<p class="none">No PR is explicitly declared as resolution evidence.</p>';
+  const labels = { merged: "Merge verified", merged_other_branch: "Merged into another branch", open: "Open · not merged", closed: "Closed · not merged", unavailable: "Could not verify" };
+  return `${resolution.errors?.length ? `<p class="banner">${esc(resolution.errors.join(" · "))}</p>` : ""}
+    <p class="none">Explicitly declared in the document. Merge verification does not change its status or prove that every task is delivered.</p>
+    ${(resolution.checks || []).map((pr) => `<a class="li" href="${esc(pr.url)}" target="_blank" rel="noopener"><span class="t"><b>${esc(pr.repo)}#${pr.number}</b> ${esc(pr.title || "")}<small class="pr-detail">${esc([pr.author && "Author: " + pr.author, pr.mergedAt && "Merged: " + pr.mergedAt.slice(0, 10), pr.baseBranch && "Target: " + pr.baseBranch, pr.message].filter(Boolean).join(" · "))}</small></span><span class="merge-badge ${pr.verified ? "verified" : "unverified"}">${labels[pr.verification] || "Could not verify"}</span></a>`).join("")}
+    ${resolution.checkedAt ? `<p class="none">Checked: ${esc(new Date(resolution.checkedAt).toISOString())}</p>` : ""}`;
+}
+function relatedPRMarkup(prs) {
+  const related = prs.filter((pr) => pr.reasons?.some((reason) => reason !== "resolution"));
+  return related.length ? related.map((pr) => `<a class="li" href="${esc(pr.url)}" target="_blank" rel="noopener"><span class="t"><b>#${pr.number}</b> ${esc(pr.title)}<small class="pr-detail">${esc([pr.reasons.includes("changed") && "Changed this file", pr.reasons.includes("mentioned") && "Mentions this item", pr.author && "Author: " + pr.author].filter(Boolean).join(" · "))}</small></span><span class="s">${esc(({ open: "Open", closed: "Closed without merge", merged: "Merged" })[pr.state] || "Unknown")}</span></a>`).join("") : '<p class="none">No related PR found in the scanned history.</p>';
+}
 
 function fillSelect(sel, values) {
   const cur = sel.value; const first = sel.options[0].outerHTML;
   sel.innerHTML = first + [...new Set(values)].filter(Boolean).sort().map((v) => `<option>${esc(v)}</option>`).join("");
-  sel.value = cur;
+  sel.value = values.includes(cur) ? cur : "";
 }
 
 function render() {
+  if (state.configuring) return;
   $("setup").hidden = true; $("board").hidden = false;
+  $("workspace").hidden = state.tab !== "board"; $("boardFooter").hidden = state.tab !== "board";
+  $("board").hidden = state.tab !== "board"; $("views").hidden = false;
+  $("documents").hidden = state.tab !== "documents"; $("refresh").hidden = state.demo;
+  $("boardTab").setAttribute("aria-selected", String(state.tab === "board"));
+  $("documentsTab").setAttribute("aria-selected", String(state.tab === "documents"));
+  $("documentCount").textContent = state.files.length;
+  const unverified = state.files.filter((file) => file.resolution?.declared && !file.resolution.verified).length;
+  const notice = [state.error, unverified ? `${unverified} resolution declaration(s) need review. See the PR evidence in Documents or item details.` : "", ...(state.prWarnings || []), state.formatIssues.length ? `${state.formatIssues.length} MD Board format issue(s) found. Affected work items are excluded from the board. Check Documents and validate docs/board/ in that repository.` : ""].filter(Boolean).join(" ");
+  $("connectionNotice").hidden = !notice; $("connectionNotice").textContent = notice;
+  $("docNotice").hidden = !notice && !state.demo && !state.demoServer; $("docNotice").textContent = (state.demo || state.demoServer) ? "Demo mode · fictional documents from three example repositories. " + notice : notice;
+  $("demoBanner").hidden = !state.demo && !state.demoServer;
+  $("doneColumn").hidden = !$("fDone").checked;
+  $("board").classList.toggle("without-done", !$("fDone").checked);
   const ago = state.lastSync ? Math.round((Date.now() - state.lastSync) / 1000) : null;
-  $("sync").innerHTML = state.error ? `<span class="err">${esc(state.error)}</span>`
-    : ago === null ? `<span class="dot busy"></span>carregando…`
-    : `<span class="dot"></span>${ago < 5 ? "agora" : `há ${ago}s`} · ${state.docs.length} docs · ${state.prs.length} PRs`;
+  $("sync").innerHTML = (state.demo || state.demoServer) ? "Demo · fictional data" : state.error ? `<span class="err">${esc(state.error)}</span>`
+    : ago === null ? `<span class="dot busy"></span>Loading…`
+    : `<span class="dot"></span>${ago < 5 ? "just now" : `${ago}s ago`} · ${state.docs.length} docs · ${state.prs.length} recent PRs`;
   fillSelect($("fRepo"), state.docs.map((d) => d.repo));
   fillSelect($("fType"), state.docs.map((d) => d.type));
-  fillSelect($("fWho"), state.docs.flatMap((d) => d.responsavel.split(/,\s*/)));
+  fillSelect($("fWho"), state.docs.flatMap((d) => d.owner.split(/,\s*/)));
   const q = $("q").value.toLowerCase();
-  const list = state.docs.filter((d) => (!$("fRepo").value || d.repo === $("fRepo").value)
+  const base = state.docs.filter((d) => (!$("fRepo").value || d.repo === $("fRepo").value)
     && (!$("fType").value || d.type === $("fType").value)
-    && (!$("fWho").value || d.responsavel.split(/,\s*/).includes($("fWho").value))
-    && (!q || [d.id, d.title, d.escopo, d.proposta, d.status, d.relacionados].join(" ").toLowerCase().includes(q)));
+    && (!$("fWho").value || d.owner.split(/,\s*/).includes($("fWho").value))
+    && (!q || [d.id, d.title, d.scope, d.proposal, d.status, d.related, ...(d.pending || []).map((p) => p.text)].join(" ").toLowerCase().includes(q)));
+  const active = base.filter((d) => d.bucket !== 2);
+  const urgent = (d) => d.blocked || ["Urgent", "High"].includes(d.prio);
+  $("mActive").textContent = active.length;
+  $("mPriority").textContent = active.filter(urgent).length;
+  $("mUnassigned").textContent = active.filter((d) => !d.owner.trim()).length;
+  $("mDoing").textContent = active.filter((d) => d.bucket === 1).length;
+  const list = base.filter((d) => state.view === "all" || (d.bucket !== 2 && (
+    state.view === "priority" ? urgent(d) : state.view === "unassigned" ? !d.owner.trim() : d.bucket === 1)));
+  document.querySelectorAll("[data-view]").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.view === state.view)));
+  const visible = list.filter((d) => $("fDone").checked || d.bucket !== 2).length;
+  $("resultCount").textContent = `${visible} document${visible === 1 ? "" : "s"} in this view · highest priorities first`;
   const rank = (d) => (d.prio ? PRIOS.indexOf(d.prio) : 9);
   [0, 1, 2].forEach((b) => {
     const items = list.filter((d) => d.bucket === b).sort((a, z) => rank(a) - rank(z) || z.date.localeCompare(a.date));
     $("n" + b).textContent = items.length;
     $("c" + b).innerHTML = b === 2 && !$("fDone").checked
-      ? `<div class="empty">${items.length} feitos escondidos.<br><a href="#" id="showDone">Mostrar</a></div>`
-      : items.length ? items.map(card).join("") : `<div class="empty">Nada aqui.</div>`;
+      ? `<div class="empty">${items.length} closed items hidden.<br><a href="#" id="showDone">Show</a></div>`
+      : items.length ? items.map(card).join("") : `<div class="empty">${state.docs.length ? "No documents in this stage match your filters." : "No documents found. Add MD Board items in docs/board/ or legacy documents with a Status header under docs/."}</div>`;
   });
   if (state.open) markRelated(state.open);
+  if (state.tab === "documents") renderDocuments();
 }
 
 const AV_COLORS = ["#6366f1", "#0ea5e9", "#14b8a6", "#f59e0b", "#ec4899", "#8b5cf6", "#22c55e", "#ef4444"];
@@ -334,20 +533,23 @@ function avatars(who) {
     return `<span class="av" style="background:${c}" title="${esc(n)}">${esc(ini)}</span>`;
   }).join("");
 }
-function shortTitle(d) { return d.title.replace(/^(SPEC|PRD)-\d+\s*[—-]\s*/i, ""); }
+function shortTitle(d) { return d.title.replace(/^(SPEC|PRD|MDB)-\d+\s*[—-]\s*/i, ""); }
 
 function card(d) {
   const prs = prsFor(d).length;
   const handoff = d.type === "Handoff";
-  return `<article class="card ${d.prio ? "p-" + d.prio : ""}" data-k="${esc(key(d))}">
+  return `<article class="card ${d.prio ? "p-" + d.prio : ""}" data-k="${esc(key(d))}" tabindex="0" role="button" aria-label="${esc(shortTitle(d))}">
     <div class="row top"><span class="type t-${esc(d.type)}">${esc(d.type)}</span><span class="repo">${esc(d.repo.split("/")[1])}</span>
       <span class="date">${esc(d.date)}</span></div>
     <div class="title">${handoff ? "" : `<span class="id">${esc(d.id)}</span>`}${esc(handoff ? d.title : shortTitle(d))}</div>
-    ${d.escopo ? `<div class="desc">${esc(d.escopo)}</div>` : ""}
-    <div class="row foot">${d.prio ? `<span class="prio ${d.prio}">${d.prio}</span>` : ""}
-      ${d.status ? `<span class="status" title="${esc(d.status)}">${esc(d.status)}</span>` : ""}
-      ${prs ? `<span class="pr" title="PRs abertos que citam">⑂ ${prs}</span>` : ""}
-      <span class="avatars">${avatars(d.responsavel)}</span></div>
+    ${d.scope || d.proposal ? `<div class="desc">${esc(d.scope || d.proposal)}</div>` : ""}
+    ${d.blocked ? `<div class="blocked">Blocked · ${esc(d.blocker || "No reason recorded")}</div>` : ""}
+    ${d.bucket !== 2 ? `<div class="next"><b>${d.pending?.length ? `Tasks · ${d.pending.length} open` : "Next step"}</b><span>${esc(d.pending?.[0]?.text || "Read the source document to define the next step.")}</span></div>` : ""}
+    <div class="owner ${d.owner ? "" : "missing"}">${d.owner ? avatars(d.owner) + esc(d.owner) : "No owner assigned"}</div>
+    <div class="row foot">${d.resolution?.declared ? `<span class="merge-badge ${d.resolution.verified ? "verified" : "unverified"}">${d.resolution.verified ? "Merge verified" : "Resolution needs review"}</span>` : ""}${d.format ? `<span class="format-tag">MD Board v1</span>` : ""}${d.prio ? `<span class="prio ${d.prio}">${d.prio}</span>` : ""}
+      ${d.status ? `<span class="status" title="${esc(d.status)}">${esc(statusLabel(d))}</span>` : ""}
+      ${prs ? `<span class="pr" title="Related pull requests, including merged and closed PRs">⑂ ${prs}</span>` : ""}
+      </div>
   </article>`;
 }
 
@@ -357,64 +559,228 @@ function markRelated(d) {
 }
 
 function openPanel(d) {
+  if (!state.open) state.returnFocus = document.activeElement;
   state.open = d;
+  $("panel").hidden = false;
   const rel = related(d), prs = prsFor(d);
-  const label = { prio: "Prioridade aberta", status: "Status", escopo: "Escopo", proposta: "Proposta", time: "Time", responsavel: "Responsável", relacionados: "Relacionados" };
-  $("panel").innerHTML = `<div class="ph"><button class="x" id="close" aria-label="Fechar">×</button>
+  const label = { prio: "Priority", status: "Status", scope: "Scope", proposal: "Proposal", team: "Team", owner: "Owner", related: "Related", updated: "Updated", blocker: "Blocker" };
+  $("panel").innerHTML = `<div class="ph"><button class="x" id="close" aria-label="Close">×</button>
       <div class="row top"><span class="type t-${esc(d.type)}">${esc(d.type)}</span><span class="repo">${esc(d.repo)}</span></div>
       <h2>${d.type === "Handoff" ? "" : `<span class="id">${esc(d.id)}</span>`}${esc(d.type === "Handoff" ? d.title + " · " + d.date : shortTitle(d))}</h2>
-      <a class="btn primary" href="${esc(d.url)}" target="_blank" rel="noopener">Abrir no GitHub ↗</a></div>
-    <div class="pb"><dl class="props">${Object.keys(label).filter((k) => d[k])
-      .map((k) => `<dt>${label[k]}</dt><dd>${k === "prio" ? `<span class="prio ${d.prio}">${d.prio}</span>` : k === "responsavel" ? `<span class="row">${avatars(d[k])} ${esc(d[k])}</span>` : esc(d[k])}</dd>`).join("")}</dl>
-      <div class="sec">Ligados · ${rel.length}</div>
-      ${rel.length ? rel.map((o) => `<div class="li" data-k="${esc(key(o))}"><span class="type t-${esc(o.type)}">${esc(o.type)}</span>
-        <span class="t">${o.type === "Handoff" ? esc(o.title + " · " + o.date) : `<b>${esc(o.id)}</b> ${esc(shortTitle(o))}`}</span><span class="s">${esc(o.status)}</span></div>`).join("") : '<p class="none">Nenhum documento ligado.</p>'}
-      <div class="sec">PRs abertos que citam · ${prs.length}</div>
-      ${prs.length ? prs.map((p) => `<a class="li" href="${esc(p.url)}" target="_blank" rel="noopener"><b>#${p.number}</b><span class="t">${esc(p.title)}</span><span class="s">${esc(p.author)}</span></a>`).join("") : '<p class="none">Nenhum PR aberto cita este documento.</p>'}
+      <div class="row"><button class="btn primary" data-open-doc="${esc(d.repo + ":" + d.path)}">Read document</button><a class="btn" href="${esc(d.url)}" target="_blank" rel="noopener">Open on GitHub ↗</a></div></div>
+    <div class="pb">${d.format ? '<p class="none">MD Board v1 · data recorded in the repository</p>' : '<p class="none">Legacy document · fields as recorded in the source</p>'}${!d.owner ? '<p class="banner">No owner has been assigned in the documentation.</p>' : ""}<dl class="props">${Object.keys(label).filter((k) => d[k])
+      .map((k) => `<dt>${label[k]}</dt><dd>${k === "prio" ? `<span class="prio ${d.prio}">${d.prio}</span>` : k === "owner" ? `<span class="row">${avatars(d[k])} ${esc(d[k])}</span>` : k === "status" ? esc(statusLabel(d)) : esc(d[k])}</dd>`).join("")}</dl>
+      <div class="sec">Recorded tasks · ${(d.pending || []).length}</div>
+      ${d.pending?.length ? `<ul class="pending-list">${d.pending.map((p) => `<li>${p.priority ? `<span class="prio ${p.priority}">${p.priority}</span>` : ""}${esc(p.text)}</li>`).join("")}</ul>${d.bucket === 2 ? '<p class="none">This document is closed. Check the source to see whether these tasks still apply.</p>' : ""}` : '<p class="none">No explicit open tasks found. Read the source document to understand the next step.</p>'}
+      <div class="sec">Related documents · ${rel.length}</div>
+      ${rel.length ? rel.map((o) => `<div class="li" data-k="${esc(key(o))}" tabindex="0" role="button"><span class="type t-${esc(o.type)}">${esc(o.type)}</span>
+        <span class="t">${o.type === "Handoff" ? esc(o.title + " · " + o.date) : `<b>${esc(o.id)}</b> ${esc(shortTitle(o))}`}</span><span class="s">${esc(statusLabel(o))}</span></div>`).join("") : '<p class="none">No related documents.</p>'}
+      <div class="sec">Resolved by · merge verification</div>
+      ${resolutionMarkup(d)}
+      <div class="sec">Related pull requests · ${prs.length}</div>
+      ${relatedPRMarkup(prs)}
     </div>`;
   $("panel").classList.add("open"); $("scrim").classList.add("open");
   markRelated(d);
+  $("close").focus();
 }
 function closePanel() {
-  state.open = null; $("panel").classList.remove("open"); $("scrim").classList.remove("open");
+  state.open = null; state.help = false; $("panel").hidden = true;
+  state.returnFocus?.focus(); $("panel").classList.remove("open"); $("scrim").classList.remove("open");
   document.querySelectorAll(".hl, .sel").forEach((x) => x.classList.remove("hl", "sel"));
 }
 
 document.addEventListener("click", (e) => {
+  const docLink = e.target.closest("[data-doc-key], [data-open-doc]");
+  if (docLink && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+    e.preventDefault(); return openDocument(docLink.dataset.docKey || docLink.dataset.openDoc, docLink.dataset.docHash);
+  }
+  const view = e.target.closest("[data-view]");
+  if (view) { state.view = view.dataset.view; return render(); }
   if (e.target.id === "showDone") { e.preventDefault(); $("fDone").checked = true; return render(); }
   const c = e.target.closest("[data-k]");
   if (c) { const d = state.docs.find((x) => key(x) === c.dataset.k); if (d) openPanel(d); return; }
   if (e.target.id === "close" || e.target.id === "scrim") closePanel();
 });
-document.addEventListener("keydown", (e) => { if (e.key === "Escape") closePanel(); });
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") closePanel();
+  if ((e.key === "Enter" || e.key === " ") && e.target.matches("[data-k]")) { e.preventDefault(); e.target.click(); }
+  if (e.key === "Tab" && (state.open || state.help)) {
+    const nodes = [...$("panel").querySelectorAll('button, a[href], [tabindex="0"]')];
+    const first = nodes[0], last = nodes[nodes.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  }
+});
+$("clearFilters").onclick = () => { ["q", "fRepo", "fType", "fWho"].forEach((id) => $(id).value = ""); state.view = "all"; $("fDone").checked = false; render(); };
 ["q", "fRepo", "fType", "fWho", "fDone"].forEach((id) => $(id).addEventListener("input", render));
+
+// ---------- document library ----------
+function fileKey(file) { return file.repo + ":" + file.path; }
+function fileTitle(file) { return (file.text.match(/^#\s+(.+)$/m) || [, file.path.split("/").pop()])[1]; }
+function switchTab(tab) { state.tab = tab; closePanel(); render(); }
+$("boardTab").onclick = () => switchTab("board");
+$("documentsTab").onclick = () => switchTab("documents");
+$("refresh").onclick = async () => {
+  $("refresh").disabled = true;
+  try { await sync(true); } finally { $("refresh").disabled = false; }
+};
+$("docSearch").addEventListener("input", renderDocuments);
+$("docRepo").addEventListener("input", renderDocuments);
+function openDocument(key, hash = "") {
+  const file = state.files.find((entry) => fileKey(entry) === key);
+  if (!file) return;
+  state.activeFile = key; state.tab = "documents"; closePanel(); render();
+  $("docBody").focus();
+  if (hash) { try { document.getElementById("reader-section-" + decodeURIComponent(hash.slice(1)))?.scrollIntoView({ block: "start" }); } catch {} }
+}
+function renderDocuments() {
+  fillSelect($("docRepo"), state.files.map((file) => file.repo));
+  const query = $("docSearch").value.trim().toLowerCase(), repo = $("docRepo").value;
+  const visible = state.files.filter((file) => (!repo || file.repo === repo) && (!query || [file.repo, file.path, fileTitle(file), file.text].join(" ").toLowerCase().includes(query)));
+  const repos = [...new Set(visible.map((file) => file.repo))].sort();
+  $("docList").innerHTML = repos.length ? repos.map((name) => {
+    const files = visible.filter((file) => file.repo === name).sort((a, b) => a.path.localeCompare(b.path));
+    const folders = [...new Set(files.map((file) => file.path.includes("/") ? file.path.slice(0, file.path.lastIndexOf("/")) : "Overview"))];
+    return `<details class="doc-project" open><summary>${esc(name)} <span class="count">${files.length}</span></summary>${folders.map((folder) => `<div class="doc-folder">${esc(folder)}</div>${files.filter((file) => (file.path.includes("/") ? file.path.slice(0, file.path.lastIndexOf("/")) : "Overview") === folder).map((file) => `<button class="doc-file ${state.activeFile === fileKey(file) ? "active" : ""}" data-doc-key="${esc(fileKey(file))}" title="${esc(file.path)}" ${state.activeFile === fileKey(file) ? 'aria-current="page"' : ""}>${esc(fileTitle(file))}<small>${esc(file.path.split("/").pop())}</small></button>`).join("")}`).join("")}</details>`;
+  }).join("") : `<p class="none">${state.files.length ? "No documents match your search." : "No README or docs/ Markdown files found in the selected repositories."}</p>`;
+  const active = state.files.find((file) => fileKey(file) === state.activeFile);
+  $("docEmpty").hidden = !!active; $("docReader").hidden = !active;
+  if (!active) return;
+  $("docBreadcrumb").textContent = active.repo + " / " + active.path;
+  $("docSource").href = active.url;
+  const issues = state.formatIssues.filter((issue) => issue.repo === active.repo && issue.path === active.path);
+  $("docKind").textContent = active.skipped || (issues.length ? `${issues.length} contract issue(s) · see validation notes below` : /^docs\/board\/MDB-/.test(active.path) ? "MD Board work item · shared v1 contract" : "Repository documentation");
+  $("docBody").innerHTML = (issues.length ? `<div class="banner"><b>MD Board v1 validation</b><ul>${issues.map((issue) => `<li>${esc(issue.message)}</li>`).join("")}</ul></div>` : "") + (active.skipped ? `<p>${esc(active.skipped)}</p>` : MDBoardMarkdown.renderMarkdown(active.text, { file: active, files: state.files }));
+  $("docResolution").innerHTML = resolutionMarkup(active);
+  $("docPullRequests").innerHTML = relatedPRMarkup(active.prLinks || []);
+  const id = active.path.match(/(?:MDB|SPEC|PRD)-\d+/i)?.[0];
+  const mentions = id ? new RegExp(`\\b${id}\\b`, "i") : null;
+  const backlinks = state.files.filter((source) => {
+    if (fileKey(source) === fileKey(active)) return false;
+    if (source.repo === active.repo && mentions?.test(source.text)) return true;
+    return [...source.text.matchAll(/\[[^\]]*\]\(([^\s)]+)\)/g)].some((match) => {
+      const target = MDBoardMarkdown.resolveDocLink(match[1], source);
+      return target && ((target.repo === active.repo && target.path === active.path) || target.href.split("#")[0] === active.url);
+    });
+  });
+  $("docBacklinks").innerHTML = backlinks.length ? backlinks.map((file) => `<button class="reference-link" data-doc-key="${esc(fileKey(file))}">${esc(fileTitle(file))}<small>${esc(file.repo + " / " + file.path)}</small></button>`).join("") : '<p class="none">No references found in the loaded documents.</p>';
+}
+$("views").addEventListener("keydown", (event) => {
+  if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+  event.preventDefault();
+  const next = event.key === "Home" ? "board" : event.key === "End" ? "documents" : state.tab === "board" ? "documents" : "board";
+  switchTab(next); $(next === "board" ? "boardTab" : "documentsTab").focus();
+});
 
 // ---------- setup ----------
 function showSetup() {
-  $("board").hidden = true; $("setup").hidden = false;
-  $("tokens").value = JSON.parse(localStorage.getItem(LS.tokens) || "[]").join("\n");
+  closePanel(); state.configuring = true;
+  ["workspace", "boardFooter", "board", "documents", "views", "refresh"].forEach((id) => $(id).hidden = true);
+  $("setup").hidden = false; $("cancelSetup").hidden = !state.files.length && !state.demo;
+  $("localHint").hidden = state.localAvailable;
+  $("loadRepos").disabled = !state.localAvailable; $("save").disabled = !state.localAvailable;
+  const auth = state.settings?.auth || { type: "github-app" };
+  $("authType").value = auth.type; $("appId").value = auth.appId || ""; $("keyFile").value = auth.keyFile || "";
+  $("installationIds").value = auth.installationIds || ""; $("patToken").value = "";
+  $("patToken").placeholder = auth.hasToken ? "Saved locally · leave blank to keep it" : "github_pat_...";
+  toggleAuthFields();
+  const repos = state.settings?.repos || [];
+  $("repos").innerHTML = repos.map((full) => `<label><input type="checkbox" value="${esc(full)}" checked> ${esc(full)}</label>`).join("");
+  $("setupMsg").textContent = state.settings ? `${repos.length} repository connection(s) saved locally.` : "";
 }
+function toggleAuthFields() { $("appFields").hidden = $("authType").value !== "github-app"; $("patFields").hidden = $("authType").value !== "pat"; }
+function formAuth() { return $("authType").value === "pat" ? { type: "pat", token: $("patToken").value } : { type: "github-app", appId: $("appId").value, keyFile: $("keyFile").value, installationIds: $("installationIds").value }; }
+$("authType").onchange = toggleAuthFields;
+$("help").onclick = () => {
+  if (!state.open && !state.help) state.returnFocus = document.activeElement;
+  state.open = null; state.help = true;
+  $("panel").innerHTML = `<div class="ph"><button class="x" id="close" aria-label="Close">×</button><span class="eyebrow">Hypatia · MD Board v1</span><h2>Write in Markdown.<br>Follow knowledge in Hypatia.</h2></div>
+    <div class="pb"><p>Each work item is a file in <code>docs/board/</code>. It records what needs doing, why it matters, who owns it, and the evidence.</p>
+    <pre class="format-example"># MDB-001 — Improve sign-up
+MD Board: 1
+Status: todo
+Owner: unassigned
+Priority: medium
+Updated: 2026-12-16
+Scope: Make the first visit easier.
+Related:
+
+## Tasks
+- [ ] Review the required fields.
+
+## Evidence
+- [Request](../../README.md)</pre>
+    <div class="sec">Stable fields, your repository’s language</div><p>Keep metadata keys, status and priority values, and section headings in English. Write titles, scope, tasks, context, and link labels in the language required by the target repository. The board displays that content as written.</p>
+    <div class="sec">Clear stages</div><p><code>todo</code> → <code>in_progress</code> → <code>done</code>. Use <code>blocked</code> with a <code>Blocker:</code> reason when something prevents progress. Use <code>canceled</code> for work that is no longer needed.</p>
+    <p>Priorities: <code>urgent</code>, <code>high</code>, <code>medium</code>, and <code>low</code>. Use <code>Owner: unassigned</code> when no owner is known. Mark delivered tasks with <code>[x]</code>.</p>
+    <div class="sec">PR evidence</div><p>Use the optional header <code>Resolved by: owner/repo#123</code> to declare a resolution. Hypatia checks whether the PR merged into the tracked default branch. Open, closed without merge, other-branch, and inaccessible PRs remain unverified. PRs that merely changed a file appear separately. Automatic discovery scans the 100 most recently updated PRs; explicit resolution references are checked regardless of age.</p>
+    <div class="sec">What updates automatically?</div><p>The local process checks GitHub every 60 seconds while it is running. Both views use the same snapshot. The onboarding skill prepares the repository and guides agents to maintain the documents. An optional AI workflow reviews changes and opens an update PR.</p>
+    <p>AI does not run inside this website. Automatic reviews need to be enabled on GitHub with an API key. The board reflects documents on the tracked branch after they are updated.</p>
+    <div class="sec">Existing documentation</div><p>SPECs, PRDs, handoffs, and earlier Portuguese v1 items remain readable. New items use the English contract.</p></div>`;
+  $("panel").hidden = false; $("panel").classList.add("open"); $("scrim").classList.add("open"); $("close").focus();
+};
 $("cfg").onclick = showSetup;
 $("loadRepos").onclick = async () => {
-  const tokens = $("tokens").value.split(/\s+/).filter(Boolean);
-  $("setupMsg").textContent = "listando…";
+  $("loadRepos").disabled = true; $("save").disabled = true; $("setupMsg").textContent = "Checking your connection…";
   try {
-    const repos = await listRepos(tokens);
-    const chosen = new Set(JSON.parse(localStorage.getItem(LS.repos) || "[]").map((r) => r.full));
-    $("repos").innerHTML = repos.map((r, i) => `<label style="display:block"><input type="checkbox" data-i="${i}" ${chosen.has(r.full) ? "checked" : ""}> ${esc(r.full)} <span class="meta">${esc(r.pushed.slice(0, 10))}</span></label>`).join("");
-    $("repos").dataset.list = JSON.stringify(repos);
-    $("setupMsg").textContent = `${repos.length} repos. Marque os que entram no board.`;
-  } catch (e) { $("setupMsg").innerHTML = `<span class="err">${esc(e.message)}</span>`; }
+    const data = await localRequest("/api/discover", { method: "POST", body: JSON.stringify({ auth: formAuth() }) });
+    const chosen = new Set(state.settings?.repos || []);
+    $("repos").innerHTML = data.repos.map((repo) => `<label><input type="checkbox" value="${esc(repo.full)}" ${chosen.has(repo.full) || (!chosen.size && data.repos.length <= 3) ? "checked" : ""}> ${esc(repo.full)}</label>`).join("");
+    $("setupMsg").textContent = data.repos.length ? `${data.repos.length} repositories found. Select the ones to follow.` : "No accessible repositories found. Install the App on the repositories you want to follow.";
+  } catch (error) { $("setupMsg").textContent = error.message; }
+  finally { $("loadRepos").disabled = false; $("save").disabled = false; }
 };
-$("save").onclick = () => {
-  const repos = JSON.parse($("repos").dataset.list || "[]");
-  const chosen = [...$("repos").querySelectorAll("input:checked")].map((x) => repos[+x.dataset.i]);
-  localStorage.setItem(LS.tokens, JSON.stringify($("tokens").value.split(/\s+/).filter(Boolean)));
-  localStorage.setItem(LS.repos, JSON.stringify(chosen));
-  sync();
+$("save").onclick = async () => {
+  const repos = [...$("repos").querySelectorAll("input:checked")].map((input) => input.value);
+  if (!repos.length) { $("setupMsg").textContent = "Find and select at least one repository to continue."; return; }
+  $("save").disabled = true; $("loadRepos").disabled = true; $("setupMsg").textContent = "Saving locally and reading your documents…";
+  try {
+    const data = await localRequest("/api/config", { method: "POST", body: JSON.stringify({ auth: formAuth(), repos }) });
+    state.settings = data.config; $("patToken").value = "";
+    state.demo = false; state.configuring = false; state.activeFile = null;
+    await sync();
+  } catch (error) { $("setupMsg").textContent = error.message; }
+  finally { $("save").disabled = false; $("loadRepos").disabled = false; }
 };
 
-sync();
+$("cancelSetup").onclick = () => { state.configuring = false; render(); };
+$("demo").onclick = () => {
+  state.demo = true; state.configuring = false; state.view = "all"; state.error = "";
+  state.docs = [
+    ["MDB-001", "Simplify customer sign-up", "in_progress", "Ana", "- [ ] Validate required fields with the support team.\n- [ ] Review error messages.", "Reduce confusion during the first visit."],
+    ["MDB-002", "Define the results report", "todo", "", "- [ ] Choose the metrics for the first release.", "Make project results easier to understand."],
+    ["MDB-003", "Improve the mobile experience", "blocked", "Bruno", "- [ ] Fix navigation on small screens.", "Let people follow work on any device."],
+    ["MDB-004", "Organize team access", "done", "Ana", "- [x] Set up access for the team.", "Give the team access to its workspaces."]
+  ].map(([id, title, status, who, tasks, scope]) => ({ ...parseDoc(`docs/board/${id}-example.md`, `# ${id} — ${title}\nMD Board: 1\nStatus: ${status}\nOwner: ${who || "unassigned"}\nPriority: ${id === "MDB-001" ? "high" : "medium"}\nUpdated: 2026-12-16\nScope: ${scope}\n${status === "blocked" ? "Blocker: Waiting for a navigation decision.\n" : ""}\n## Tasks\n${tasks}\n\n## Evidence\n- [Fictional demo](../../README.md)`), repo: "example/project", url: "https://github.com/Putzeys/docs-board#readme" }));
+  state.files = state.docs.map((doc) => ({ repo: doc.repo, path: doc.path, url: doc.url.replace("#readme", "") + "/blob/main/" + doc.path,
+    text: `# ${doc.id} — ${shortTitle(doc)}\nMD Board: 1\nStatus: ${doc.status}\nOwner: ${doc.owner || "unassigned"}\nPriority: ${doc.prio === "High" ? "high" : "medium"}\nUpdated: ${doc.date}\nScope: ${doc.scope}\n${doc.blocked ? "Blocker: Waiting for a navigation decision.\n" : ""}\n## Tasks\n${doc.pending.map((task) => "- [ ] " + task.text).join("\n") || "- [x] Work completed."}\n\n## Evidence\n- [Project overview](../../README.md)` }));
+  state.files.forEach((file) => { file.url = `https://github.com/${file.repo}/blob/main/${file.path}`; });
+  state.docs.forEach((doc) => doc.url = state.files.find((file) => file.path === doc.path).url);
+  state.files.push(
+    { repo: "example/project", path: "README.md", url: "https://github.com/example/project/blob/main/README.md", text: "# Project handbook\n\nFictional documentation for the Hypatia demo.\n\n## Start here\n- [Mobile experience](docs/board/MDB-003-example.md)\n- [Sign-up work](docs/board/MDB-001-example.md)\n\n## Shared contract\nAll three example repositories use **MD Board v1**.\n\n| Field | Meaning |\n| --- | --- |\n| Owner | Who follows the outcome |\n| Evidence | Sources behind the work |" },
+    { repo: "example/platform", path: "docs/architecture.md", url: "https://github.com/example/platform/blob/main/docs/architecture.md", text: "# Platform architecture\n\nFictional example of a shared service.\n\n## Decisions\nUse one contract across repositories and keep local credentials outside the browser.\n\n```text\nRepository → Markdown → Board + Documents\n```" },
+    { repo: "example/design", path: "docs/experience.md", url: "https://github.com/example/design/blob/main/docs/experience.md", text: "# Experience guidelines\n\nFictional design notes for the team.\n\n## Principles\n- Clear next steps\n- Visible ownership\n- Links to the source\n\n> Human content follows each repository’s language." }
+  );
+  const demoTime = Date.now();
+  const demoPR = (number, state, id, path) => ({ repo: "example/project", number, title: `Work on ${id}`, body: id, url: `https://github.com/example/project/pull/${number}`, author: "demo-author", state, mergedAt: state === "merged" ? "2026-12-16T12:00:00Z" : null, baseBranch: "main", changedPaths: [path] });
+  state.prs = state.docs.map((doc, index) => demoPR(101 + index, index === 0 ? "open" : index === 1 ? "closed" : "merged", doc.id, doc.path));
+  state.files.forEach((file) => {
+    const pr = state.prs.find((pr) => pr.changedPaths.includes(file.path));
+    file.prLinks = pr ? [{ ...pr, reasons: ["changed", "mentioned"] }] : [];
+    if (pr && [102, 104].includes(pr.number)) {
+      const verified = pr.state === "merged";
+      const check = { ...pr, verified, verification: verified ? "merged" : "closed", message: "" };
+      file.resolution = { declared: true, raw: `example/project#${pr.number}`, verified, checkedAt: demoTime, errors: [], checks: [check] };
+      file.prLinks = [{ ...check, reasons: ["changed", "mentioned", "resolution"] }];
+      file.text = file.text.replace("MD Board: 1", `MD Board: 1\nResolved by: example/project#${pr.number}`);
+      const doc = state.docs.find((doc) => doc.repo === file.repo && doc.path === file.path);
+      if (doc) { doc.resolvedBy = file.resolution.raw; doc.resolution = file.resolution; }
+    }
+  });
+  state.formatIssues = []; state.prWarnings = []; state.activeFile = null; render();
+};
+initializeLocal();
 setInterval(sync, POLL_MS);
 setInterval(() => state.lastSync && !state.error && render(), 15_000);
 </script>
