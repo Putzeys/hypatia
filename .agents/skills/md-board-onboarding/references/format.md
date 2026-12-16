@@ -59,6 +59,7 @@ This example is illustrative. Onboarding uses real project dates and sources, an
 | Related | Optional; comma-separated MDB, SPEC, or PRD IDs | Bidirectional links within a repository |
 | Resolved by | Optional; `#123`, `owner/repo#123`, or GitHub PR URL; comma-separated, max 20 | Explicit resolution evidence, verified against GitHub separately |
 | Blocker | Required only when Status is `blocked` | Visible reason in card and details |
+| Status note | Optional; one line describing the current situation in the repository's language | Shown on the card and in details, below the status |
 | Team / Proposal | Optional | Additional context in details |
 
 Do not invent names to fill gaps. `unassigned` represents unknown ownership. If a source does not establish priority, use `medium` as an initial classification and identify it as an agent proposal in Context when relevant.
