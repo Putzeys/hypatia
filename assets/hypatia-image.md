@@ -1,0 +1,7 @@
+# Hypatia portrait
+
+Generated with the built-in image generation tool. This is an artistic interpretation of Hypatia, not an authenticated historical likeness.
+
+## Generation prompt
+
+Use case: stylized-concept. Asset type: square project identity portrait for the GitHub repository Hypatia, a Markdown knowledge workspace. Primary request: a striking photographic studio portrait of an imagined ancient marble bust of Hypatia of Alexandria, with the iconic sculptural presence of a classical Hermes bust. Subject: an intelligent, serene female philosopher with strong natural facial features, wavy hair gathered back and simple philosopher's drapery, head and shoulders, three-quarter view looking slightly upward. Style: refined museum sculpture photographed for a contemporary open-source software brand; physically believable ivory marble, subtle chisel texture, finely sculpted curls, restrained weathering. Scene: seamless deep charcoal background. Composition: centered, generous breathing room, recognizable at avatar size, bust occupies about 75% of square frame. Lighting: dramatic soft directional studio light, gentle warm highlight, deep soft shadows, elegant and contemplative. Constraints: artistic interpretation, not claimed to be an authentic historical likeness or artifact. No lettering, no words, no logos, no watermark, no decorative border, no wings or Hermes accessories, no extra objects.

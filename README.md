@@ -1,5 +1,9 @@
 # Hypatia
 
+<p align="center">
+  <img src="assets/hypatia.png" alt="An artistic interpretation of Hypatia as a classical marble bust" width="320" />
+</p>
+
 **Repository knowledge, maintained by agents.**
 
 An open-source, local-first workspace for Markdown documentation, project needs, and the structure that connects them. Bring an agent using your own account or API credentials, keep knowledge in your repository, and give people a clear place to read it.
