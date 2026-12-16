@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Docs board</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --ink:#1d2230; --mute:#6b7280; --line:#e3e6ec; --accent:#2f5bea;
+          --urg:#c62828; --alto:#e2711d; --med:#b8930a; --menor:#6b7280; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#14161b; --card:#1d2027; --ink:#e7e9ee; --mute:#9aa1ad; --line:#2c3039; --accent:#7c9cff; } }
+  * { box-sizing:border-box }
+  body { margin:0; font:14px/1.45 system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--ink) }
+  header { display:flex; gap:8px; align-items:center; flex-wrap:wrap; padding:10px 16px; border-bottom:1px solid var(--line); position:sticky; top:0; background:var(--bg); z-index:2 }
+  header h1 { font-size:16px; margin:0 12px 0 0 }
+  input, select, textarea, button { font:inherit; color:inherit; background:var(--card); border:1px solid var(--line); border-radius:6px; padding:5px 8px }
+  button { cursor:pointer }
+  #sync { color:var(--mute); margin-left:auto; font-size:12px }
+  main { display:grid; grid-template-columns:repeat(3, minmax(260px,1fr)); gap:12px; padding:12px 16px }
+  .col h2 { font-size:13px; text-transform:uppercase; letter-spacing:.04em; color:var(--mute); margin:4px 0 8px }
+  .card { background:var(--card); border:1px solid var(--line); border-left:4px solid var(--line); border-radius:8px; padding:8px 10px; margin-bottom:8px; cursor:pointer }
+  .card.p-Urgente { border-left-color:var(--urg) } .card.p-Alto { border-left-color:var(--alto) }
+  .card.p-Médio { border-left-color:var(--med) } .card.p-Menor { border-left-color:var(--menor) }
+  .card.hl { outline:2px solid var(--accent) }
+  .meta { color:var(--mute); font-size:12px; display:flex; gap:6px; flex-wrap:wrap; align-items:center }
+  .tag { border:1px solid var(--line); border-radius:10px; padding:0 6px; font-size:11px }
+  .ptag { color:#fff; border:0 } .ptag.Urgente{background:var(--urg)} .ptag.Alto{background:var(--alto)} .ptag.Médio{background:var(--med)} .ptag.Menor{background:var(--menor)}
+  .title { font-weight:600; margin:2px 0 }
+  .chip { color:var(--accent); cursor:pointer; text-decoration:underline; font-size:12px; margin-right:6px }
+  a { color:var(--accent) }
+  #panel { position:fixed; top:0; right:0; width:min(460px,100%); height:100%; overflow:auto; background:var(--card); border-left:1px solid var(--line); padding:16px; box-shadow:-8px 0 24px rgba(0,0,0,.12); display:none; z-index:3 }
+  #panel.open { display:block }
+  #panel dl { display:grid; grid-template-columns:110px 1fr; gap:4px 8px; margin:12px 0 }
+  #panel dt { color:var(--mute) }
+  #setup { max-width:640px; margin:40px auto; background:var(--card); border:1px solid var(--line); border-radius:8px; padding:20px }
+  #setup textarea { width:100%; height:80px }
+  #repos { max-height:240px; overflow:auto; border:1px solid var(--line); border-radius:6px; padding:6px; margin:8px 0 }
+  .err { color:var(--urg) }
+  @media (max-width:800px) { main { grid-template-columns:1fr } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Docs board</h1>
+  <input id="q" placeholder="Buscar (título, escopo, SPEC-063…)" size="28">
+  <select id="fRepo"><option value="">Todos os repos</option></select>
+  <select id="fType"><option value="">Todos os tipos</option></select>
+  <select id="fWho"><option value="">Qualquer responsável</option></select>
+  <label><input type="checkbox" id="fDone"> mostrar feitos</label>
+  <button id="cfg">Repos e tokens</button>
+  <span id="sync"></span>
+</header>
+
+<section id="setup" hidden>
+  <h2 style="margin-top:0">Configurar</h2>
+  <p>Cole um ou mais tokens do GitHub, um por linha. Use tokens <b>fine-grained, só leitura</b>
+    (Contents: Read, Pull requests: Read, Metadata: Read). Fine-grained vale para um dono só: um token
+    para a sua conta e outro para cada organização. Os tokens ficam só neste navegador (localStorage).</p>
+  <textarea id="tokens" placeholder="github_pat_..."></textarea>
+  <p><button id="loadRepos">Listar repositórios</button> <span id="setupMsg"></span></p>
+  <div id="repos"></div>
+  <p><button id="save">Salvar e abrir o board</button></p>
+</section>
+
+<main id="board" hidden>
+  <div class="col"><h2>Aberto <span id="n0"></span></h2><div id="c0"></div></div>
+  <div class="col"><h2>Em andamento <span id="n1"></span></h2><div id="c1"></div></div>
+  <div class="col"><h2>Feito <span id="n2"></span></h2><div id="c2"></div></div>
+</main>
+<aside id="panel"></aside>
+
+<script>
+// ponytail: tudo no navegador, sem servidor. Só lê; editar é no GitHub, pelo link de cada card.
+const API = "https://api.github.com";
+const POLL_MS = 60_000;
+const LS = { tokens: "db.tokens", repos: "db.repos", meta: "db.meta" };
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+
+// ---------- parsing (puro, testado em test.mjs) ----------
+const FIELDS = { status:"Status", escopo:"Escopo", proposta:"Proposta", time:"Time", responsavel:"Responsável", relacionados:"Relacionados" };
+const PRIOS = ["Urgente", "Alto", "Médio", "Menor"];
+
+function field(head, label) {
+  // "- **Status:** x" (handoff), "**Status:** x · ..." (PRD), "Status: x. ..." (spec)
+  const m = head.match(new RegExp(`^(?:[-*]\\s+)?(?:\\*\\*)?${label}:(?:\\*\\*)?[ \\t]*(.+)$`, "mi"))
+         || head.match(new RegExp(`\\*\\*${label}:\\*\\*[ \\t]*([^·\\n]+)`, "i"));
+  return m ? m[1].replace(/\*\*/g, "").split(/\s·\s/)[0].trim() : "";
+}
+
+function bucket(status, path) {
+  const s = status.toLowerCase().replace(/n[ãa]o (foi |est[áa] )?\S+/g, "");
+  if (/em andamento|em review|em implementa|no branch|em parte|parte a|parcial|em homologa/.test(s)) return 1;
+  if (/^complet|implementad|em produ|em vigor|corrigid|conclu|resolvid|entregue|mergead|cancelad|descartad|abortad|na `?main/.test(s)) return 2;
+  if (!s && /conclu/i.test(path)) return 2;
+  return 0;
+}
+
+// Prioridade mais alta entre os bullets "- **Urgente.** ..." que ainda não têm a linha "→" de fechamento.
+function openPriority(text) {
+  const lines = text.split("\n");
+  let best = -1;
+  for (let i = 0; i < lines.length; i++) {
+    const m = lines[i].match(/^\s*-\s+\*\*(Urgente|Alto|Médio|Menor)\.\*\*/);
+    if (!m) continue;
+    let closed = false;
+    for (let j = i + 1; j < lines.length && !/^\s*-\s/.test(lines[j]) && !/^#/.test(lines[j]); j++)
+      if (/^\s*→/.test(lines[j])) { closed = true; break; }
+    const p = PRIOS.indexOf(m[1]);
+    if (!closed && (best < 0 || p < best)) best = p;
+  }
+  return best < 0 ? "" : PRIOS[best];
+}
+
+function docType(path) {
+  if (/handoffs\//.test(path)) return "Handoff";
+  if (/(^|\/)SPEC-\d+/i.test(path)) return "Spec";
+  if (/(^|\/)PRD-\d+/i.test(path)) return "PRD";
+  if (/\/changes\//.test(path)) return "Change";
+  if (/\/ops\//.test(path)) return "Ops";
+  return "Doc";
+}
+
+function docId(path) {
+  const m = path.match(/(SPEC|PRD)-\d+/i);
+  return m ? m[0].toUpperCase() : path.split("/").pop().replace(/\.md$/, "");
+}
+
+const ID_RE = /\b(SPEC|PRD)-\d+\b/gi;
+function parseDoc(path, text) {
+  const head = text.split("\n").slice(0, 20).join("\n");
+  const status = field(head, FIELDS.status).split(/\.\s/)[0].replace(/\.$/, "");
+  if (!status && !/handoffs\//.test(path)) return null; // só entra no board o que tem status
+  const meta = { path, id: docId(path), type: docType(path),
+    title: (text.match(/^#\s+(.+)$/m) || [, docId(path)])[1].trim(),
+    date: (path.match(/\d{4}-\d{2}-\d{2}/) || head.match(/\d{4}-\d{2}-\d{2}/) || [""])[0],
+    status, bucket: bucket(status, path), prio: openPriority(text),
+    mentions: [...new Set((text.match(ID_RE) || []).map((x) => x.toUpperCase()))] };
+  for (const [k, label] of Object.entries(FIELDS)) if (k !== "status") meta[k] = field(head, label);
+  meta.mentions = meta.mentions.filter((x) => x !== meta.id);
+  return meta;
+}
+if (typeof module !== "undefined") module.exports = { parseDoc, bucket, openPriority, field };
+
+// ---------- GitHub ----------
+const state = { docs: [], prs: [], heads: {}, lastSync: 0, error: "" };
+const metaCache = JSON.parse(localStorage.getItem(LS.meta) || "{}"); // blob sha -> meta|null
+
+async function gh(token, path, raw = false) {
+  const r = await fetch(path.startsWith("http") ? path : API + path, { headers: {
+    Authorization: `Bearer ${token}`, Accept: raw ? "application/vnd.github.raw" : "application/vnd.github+json" } });
+  if (!r.ok) throw new Error(`${r.status} em ${path}`);
+  return raw ? r.text() : r.json();
+}
+
+async function pool(items, n, fn) {
+  const out = []; let i = 0;
+  await Promise.all(Array.from({ length: n }, async () => { while (i < items.length) { const k = i++; out[k] = await fn(items[k]); } }));
+  return out;
+}
+
+async function listRepos(tokens) {
+  const all = [];
+  for (const t of tokens) {
+    for (let page = 1; page < 10; page++) {
+      const rs = await gh(t, `/user/repos?per_page=100&sort=pushed&page=${page}`);
+      rs.forEach((r) => all.push({ full: r.full_name, token: t, branch: r.default_branch, pushed: r.pushed_at }));
+      if (rs.length < 100) break;
+    }
+  }
+  const seen = new Set();
+  return all.filter((r) => !seen.has(r.full) && seen.add(r.full));
+}
+
+async function loadRepo(repo) {
+  const ref = await gh(repo.token, `/repos/${repo.full}/git/ref/heads/${repo.branch}`);
+  const sha = ref.object.sha;
+  const prs = await gh(repo.token, `/repos/${repo.full}/pulls?state=open&per_page=100`);
+  if (state.heads[repo.full]?.sha === sha) return { docs: state.heads[repo.full].docs, prs };
+  const tree = await gh(repo.token, `/repos/${repo.full}/git/trees/${sha}?recursive=1`);
+  const files = tree.tree.filter((f) => f.type === "blob" && /^docs\/.+\.md$/i.test(f.path) && !/README\.md$/i.test(f.path));
+  const docs = (await pool(files, 8, async (f) => {
+    if (!(f.sha in metaCache)) metaCache[f.sha] = parseDoc(f.path, await gh(repo.token, `/repos/${repo.full}/git/blobs/${f.sha}`, true));
+    const m = metaCache[f.sha];
+    return m && { ...m, repo: repo.full, url: `https://github.com/${repo.full}/blob/${repo.branch}/${m.path}` };
+  })).filter(Boolean);
+  state.heads[repo.full] = { sha, docs };
+  return { docs, prs };
+}
+
+async function sync() {
+  const repos = JSON.parse(localStorage.getItem(LS.repos) || "[]");
+  const tokens = JSON.parse(localStorage.getItem(LS.tokens) || "[]");
+  if (!repos.length || !tokens.length) return showSetup();
+  $("sync").textContent = "atualizando…";
+  try {
+    const res = await Promise.all(repos.map(loadRepo));
+    state.docs = res.flatMap((r) => r.docs);
+    state.prs = res.flatMap((r, i) => r.prs.map((p) => ({ repo: repos[i].full, number: p.number, title: p.title, url: p.html_url,
+      author: p.user.login, mentions: [...new Set(((p.title || "") + " " + (p.body || "")).match(ID_RE) || [])].map((x) => x.toUpperCase()) })));
+    state.error = ""; state.lastSync = Date.now();
+    localStorage.setItem(LS.meta, JSON.stringify(metaCache));
+  } catch (e) { state.error = e.message; }
+  render();
+}
+
+// ---------- UI ----------
+function key(d) { return d.repo + ":" + d.id; }
+function related(d) {
+  const ids = new Set([...d.mentions, ...(d.relacionados.match(ID_RE) || []).map((x) => x.toUpperCase())]);
+  const out = state.docs.filter((o) => o.repo === d.repo && o !== d && (ids.has(o.id) || o.mentions.includes(d.id)));
+  return out;
+}
+function prsFor(d) { return state.prs.filter((p) => p.repo === d.repo && p.mentions.includes(d.id)); }
+
+function fillSelect(sel, values) {
+  const cur = sel.value; const first = sel.options[0].outerHTML;
+  sel.innerHTML = first + [...new Set(values)].filter(Boolean).sort().map((v) => `<option>${esc(v)}</option>`).join("");
+  sel.value = cur;
+}
+
+function render() {
+  $("setup").hidden = true; $("board").hidden = false;
+  const ago = state.lastSync ? Math.round((Date.now() - state.lastSync) / 1000) : null;
+  $("sync").innerHTML = state.error ? `<span class="err">${esc(state.error)}</span>` : ago === null ? "" : `atualizado há ${ago}s · ${state.docs.length} docs · ${state.prs.length} PRs abertos`;
+  fillSelect($("fRepo"), state.docs.map((d) => d.repo));
+  fillSelect($("fType"), state.docs.map((d) => d.type));
+  fillSelect($("fWho"), state.docs.flatMap((d) => d.responsavel.split(/,\s*/)));
+  const q = $("q").value.toLowerCase();
+  const list = state.docs.filter((d) => (!$("fRepo").value || d.repo === $("fRepo").value)
+    && (!$("fType").value || d.type === $("fType").value)
+    && (!$("fWho").value || d.responsavel.split(/,\s*/).includes($("fWho").value))
+    && (!q || [d.id, d.title, d.escopo, d.proposta, d.status, d.relacionados].join(" ").toLowerCase().includes(q)));
+  const rank = (d) => (d.prio ? PRIOS.indexOf(d.prio) : 9);
+  [0, 1, 2].forEach((b) => {
+    const items = list.filter((d) => d.bucket === b).sort((a, z) => rank(a) - rank(z) || z.date.localeCompare(a.date));
+    $("n" + b).textContent = `(${items.length})`;
+    $("c" + b).innerHTML = b === 2 && !$("fDone").checked ? "" : items.map(card).join("");
+  });
+}
+
+function card(d) {
+  const prs = prsFor(d).length;
+  return `<div class="card ${d.prio ? "p-" + d.prio : ""}" data-k="${esc(key(d))}">
+    <div class="meta"><span class="tag">${esc(d.type)}</span>${d.prio ? `<span class="tag ptag ${d.prio}">${d.prio}</span>` : ""}
+      <span>${esc(d.repo.split("/")[1])}</span><span>${esc(d.date)}</span>${prs ? `<span>· ${prs} PR</span>` : ""}</div>
+    <div class="title">${esc(d.type === "Handoff" ? d.title + " · " + d.date : d.id + " — " + d.title.replace(/^(SPEC|PRD)-\d+\s*[—-]\s*/i, ""))}</div>
+    ${d.escopo ? `<div>${esc(d.escopo)}</div>` : ""}
+    <div class="meta"><span>${esc(d.status)}</span>${d.responsavel ? `<span>· ${esc(d.responsavel)}</span>` : ""}</div>
+  </div>`;
+}
+
+function openPanel(d) {
+  const rel = related(d), prs = prsFor(d);
+  $("panel").innerHTML = `<button id="close" style="float:right">Fechar</button>
+    <div class="meta"><span class="tag">${esc(d.type)}</span>${esc(d.repo)}</div>
+    <h2 style="margin:6px 0">${esc(d.title)}</h2>
+    <p><a href="${esc(d.url)}" target="_blank" rel="noopener">Abrir no GitHub ↗</a></p>
+    <dl>${["status", "prio", "escopo", "proposta", "time", "responsavel", "relacionados"].filter((k) => d[k])
+      .map((k) => `<dt>${k === "prio" ? "Prioridade aberta" : esc(FIELDS[k] || k)}</dt><dd>${esc(d[k])}</dd>`).join("")}</dl>
+    <h3>Ligados</h3>${rel.length ? rel.map((o) => `<div><span class="chip" data-k="${esc(key(o))}">${esc(o.id)}</span>${esc(o.title)} <span class="meta">· ${esc(o.status)}</span></div>`).join("") : '<p class="meta">Nenhum.</p>'}
+    <h3>PRs abertos que citam</h3>${prs.length ? prs.map((p) => `<div><a href="${esc(p.url)}" target="_blank" rel="noopener">#${p.number}</a> ${esc(p.title)} <span class="meta">· ${esc(p.author)}</span></div>`).join("") : '<p class="meta">Nenhum.</p>'}`;
+  $("panel").classList.add("open");
+  document.querySelectorAll(".card").forEach((c) => c.classList.toggle("hl", rel.some((o) => key(o) === c.dataset.k)));
+}
+
+document.addEventListener("click", (e) => {
+  const c = e.target.closest("[data-k]");
+  if (c) { const d = state.docs.find((x) => key(x) === c.dataset.k); if (d) openPanel(d); return; }
+  if (e.target.id === "close" || (!e.target.closest("#panel") && !e.target.closest("header"))) {
+    $("panel").classList.remove("open"); document.querySelectorAll(".hl").forEach((x) => x.classList.remove("hl"));
+  }
+});
+["q", "fRepo", "fType", "fWho", "fDone"].forEach((id) => $(id).addEventListener("input", render));
+
+// ---------- setup ----------
+function showSetup() {
+  $("board").hidden = true; $("setup").hidden = false;
+  $("tokens").value = JSON.parse(localStorage.getItem(LS.tokens) || "[]").join("\n");
+}
+$("cfg").onclick = showSetup;
+$("loadRepos").onclick = async () => {
+  const tokens = $("tokens").value.split(/\s+/).filter(Boolean);
+  $("setupMsg").textContent = "listando…";
+  try {
+    const repos = await listRepos(tokens);
+    const chosen = new Set(JSON.parse(localStorage.getItem(LS.repos) || "[]").map((r) => r.full));
+    $("repos").innerHTML = repos.map((r, i) => `<label style="display:block"><input type="checkbox" data-i="${i}" ${chosen.has(r.full) ? "checked" : ""}> ${esc(r.full)} <span class="meta">${esc(r.pushed.slice(0, 10))}</span></label>`).join("");
+    $("repos").dataset.list = JSON.stringify(repos);
+    $("setupMsg").textContent = `${repos.length} repos. Marque os que entram no board.`;
+  } catch (e) { $("setupMsg").innerHTML = `<span class="err">${esc(e.message)}</span>`; }
+};
+$("save").onclick = () => {
+  const repos = JSON.parse($("repos").dataset.list || "[]");
+  const chosen = [...$("repos").querySelectorAll("input:checked")].map((x) => repos[+x.dataset.i]);
+  localStorage.setItem(LS.tokens, JSON.stringify($("tokens").value.split(/\s+/).filter(Boolean)));
+  localStorage.setItem(LS.repos, JSON.stringify(chosen));
+  sync();
+};
+
+sync();
+setInterval(sync, POLL_MS);
+setInterval(() => state.lastSync && !state.error && render(), 15_000);
+</script>
+</body>
+</html>
