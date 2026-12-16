@@ -5,67 +5,149 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Docs board</title>
 <style>
-  :root { --bg:#f6f7f9; --card:#fff; --ink:#1d2230; --mute:#6b7280; --line:#e3e6ec; --accent:#2f5bea;
-          --urg:#c62828; --alto:#e2711d; --med:#b8930a; --menor:#6b7280; }
-  @media (prefers-color-scheme: dark) { :root { --bg:#14161b; --card:#1d2027; --ink:#e7e9ee; --mute:#9aa1ad; --line:#2c3039; --accent:#7c9cff; } }
+  :root {
+    --bg:#f6f5f2; --surface:#ffffff; --col:#efeee9; --ink:#1a1a1e; --ink2:#3f3f46; --mute:#7a7a85;
+    --line:#e4e2dc; --line2:#d6d3cb; --accent:#4f46e5; --accent-soft:#eef0ff;
+    --urg:#dc2626; --alto:#ea6c10; --med:#ca9a04; --menor:#8b8b96;
+    --open:#8b8b96; --doing:#3b82f6; --done:#16a34a;
+    --shadow:0 1px 2px rgba(20,20,30,.05), 0 1px 1px rgba(20,20,30,.03);
+    --shadow-h:0 6px 18px rgba(20,20,30,.08), 0 2px 4px rgba(20,20,30,.05);
+  }
+  @media (prefers-color-scheme: dark) { :root {
+    --bg:#0e0f12; --surface:#17181d; --col:#121317; --ink:#ececf1; --ink2:#c8c8d0; --mute:#8d8d99;
+    --line:#24262d; --line2:#30333b; --accent:#8b8cff; --accent-soft:#1d1e33;
+    --shadow:0 1px 2px rgba(0,0,0,.4); --shadow-h:0 8px 24px rgba(0,0,0,.45);
+  } }
   * { box-sizing:border-box }
-  body { margin:0; font:14px/1.45 system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--ink) }
-  header { display:flex; gap:8px; align-items:center; flex-wrap:wrap; padding:10px 16px; border-bottom:1px solid var(--line); position:sticky; top:0; background:var(--bg); z-index:2 }
-  header h1 { font-size:16px; margin:0 12px 0 0 }
-  input, select, textarea, button { font:inherit; color:inherit; background:var(--card); border:1px solid var(--line); border-radius:6px; padding:5px 8px }
-  button { cursor:pointer }
-  #sync { color:var(--mute); margin-left:auto; font-size:12px }
-  main { display:grid; grid-template-columns:repeat(3, minmax(260px,1fr)); gap:12px; padding:12px 16px }
-  .col h2 { font-size:13px; text-transform:uppercase; letter-spacing:.04em; color:var(--mute); margin:4px 0 8px }
-  .card { background:var(--card); border:1px solid var(--line); border-left:4px solid var(--line); border-radius:8px; padding:8px 10px; margin-bottom:8px; cursor:pointer }
-  .card.p-Urgente { border-left-color:var(--urg) } .card.p-Alto { border-left-color:var(--alto) }
-  .card.p-Médio { border-left-color:var(--med) } .card.p-Menor { border-left-color:var(--menor) }
-  .card.hl { outline:2px solid var(--accent) }
-  .meta { color:var(--mute); font-size:12px; display:flex; gap:6px; flex-wrap:wrap; align-items:center }
-  .tag { border:1px solid var(--line); border-radius:10px; padding:0 6px; font-size:11px }
-  .ptag { color:#fff; border:0 } .ptag.Urgente{background:var(--urg)} .ptag.Alto{background:var(--alto)} .ptag.Médio{background:var(--med)} .ptag.Menor{background:var(--menor)}
-  .title { font-weight:600; margin:2px 0 }
-  .chip { color:var(--accent); cursor:pointer; text-decoration:underline; font-size:12px; margin-right:6px }
-  a { color:var(--accent) }
-  #panel { position:fixed; top:0; right:0; width:min(460px,100%); height:100%; overflow:auto; background:var(--card); border-left:1px solid var(--line); padding:16px; box-shadow:-8px 0 24px rgba(0,0,0,.12); display:none; z-index:3 }
-  #panel.open { display:block }
-  #panel dl { display:grid; grid-template-columns:110px 1fr; gap:4px 8px; margin:12px 0 }
-  #panel dt { color:var(--mute) }
-  #setup { max-width:640px; margin:40px auto; background:var(--card); border:1px solid var(--line); border-radius:8px; padding:20px }
-  #setup textarea { width:100%; height:80px }
-  #repos { max-height:240px; overflow:auto; border:1px solid var(--line); border-radius:6px; padding:6px; margin:8px 0 }
+  html, body { height:100% }
+  body { margin:0; font:13.5px/1.5 "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+         background:var(--bg); color:var(--ink); -webkit-font-smoothing:antialiased; display:flex; flex-direction:column }
+  input, select, textarea, button { font:inherit; color:inherit }
+  a { color:var(--accent); text-decoration:none } a:hover { text-decoration:underline }
+
+  header { display:flex; gap:10px; align-items:center; flex-wrap:wrap; padding:12px 20px;
+           border-bottom:1px solid var(--line); background:color-mix(in srgb, var(--bg) 85%, transparent);
+           backdrop-filter:blur(8px); position:sticky; top:0; z-index:2 }
+  .brand { display:flex; align-items:center; gap:9px; font-weight:650; font-size:15px; margin-right:8px; letter-spacing:-.01em }
+  .logo { width:24px; height:24px; border-radius:7px; background:linear-gradient(135deg,var(--accent),#a855f7);
+          display:grid; grid-template-columns:repeat(3,4px); gap:2px; place-content:center }
+  .logo i { width:4px; border-radius:1px; background:#fff; opacity:.9 } .logo i:nth-child(1){height:10px} .logo i:nth-child(2){height:6px} .logo i:nth-child(3){height:8px}
+  .search { position:relative; flex:1 1 180px; max-width:300px }
+  .search input { width:100%; padding:7px 10px 7px 30px; border:1px solid var(--line); border-radius:8px; background:var(--surface); outline:none }
+  .search input:focus, .ctl:focus { border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft) }
+  .search svg { position:absolute; left:9px; top:50%; transform:translateY(-50%); color:var(--mute) }
+  .ctl { appearance:none; padding:7px 28px 7px 10px; border:1px solid var(--line); border-radius:8px; background:var(--surface)
+         url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%238d8d99' stroke-width='1.5'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E") no-repeat right 10px center; cursor:pointer; outline:none }
+  .toggle { display:flex; align-items:center; gap:7px; color:var(--ink2); cursor:pointer; user-select:none; font-size:13px }
+  .toggle input { appearance:none; width:28px; height:16px; border-radius:99px; background:var(--line2); position:relative; cursor:pointer; transition:.15s; margin:0 }
+  .toggle input::after { content:""; position:absolute; top:2px; left:2px; width:12px; height:12px; border-radius:50%; background:#fff; transition:.15s }
+  .toggle input:checked { background:var(--accent) } .toggle input:checked::after { left:14px }
+  .btn { padding:7px 12px; border:1px solid var(--line); border-radius:8px; background:var(--surface); cursor:pointer; font-weight:500 }
+  .btn:hover { border-color:var(--line2) }
+  .btn.primary { background:var(--accent); border-color:var(--accent); color:#fff }
+  #sync { margin-left:auto; color:var(--mute); font-size:12px; display:flex; align-items:center; gap:7px }
+  #sync .dot { width:7px; height:7px; border-radius:50%; background:var(--done); box-shadow:0 0 0 3px color-mix(in srgb, var(--done) 20%, transparent) }
+  #sync .dot.busy { background:var(--doing); animation:pulse 1s infinite }
+  @keyframes pulse { 50% { opacity:.35 } }
+
+  main { flex:1; min-height:0; display:grid; grid-template-columns:repeat(3, minmax(280px,1fr)); gap:14px; padding:16px 20px 20px }
+  .col { background:var(--col); border:1px solid var(--line); border-radius:14px; display:flex; flex-direction:column; min-height:0 }
+  .col-h { display:flex; align-items:center; gap:8px; padding:12px 14px 8px; font-weight:600; font-size:13px }
+  .col-h .sd { width:9px; height:9px; border-radius:50% }
+  .count { margin-left:auto; font-size:11.5px; font-weight:600; color:var(--mute); background:var(--surface); border:1px solid var(--line); border-radius:99px; padding:1px 8px }
+  .col-b { overflow:auto; padding:4px 10px 12px; display:flex; flex-direction:column; gap:8px }
+  .empty { color:var(--mute); font-size:12.5px; text-align:center; padding:24px 8px }
+
+  .card { flex-shrink:0; position:relative; background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:10px 12px 10px 14px;
+          cursor:pointer; box-shadow:var(--shadow); transition:box-shadow .15s, transform .15s, border-color .15s; overflow:hidden }
+  .card:hover { box-shadow:var(--shadow-h); transform:translateY(-1px); border-color:var(--line2) }
+  .card::before { content:""; position:absolute; left:0; top:0; bottom:0; width:3px; background:transparent }
+  .card.p-Urgente::before { background:var(--urg) } .card.p-Alto::before { background:var(--alto) }
+  .card.p-Médio::before { background:var(--med) } .card.p-Menor::before { background:var(--menor) }
+  .card.hl { border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft) }
+  .card.sel { border-color:var(--accent) }
+  .row { display:flex; align-items:center; gap:6px; flex-wrap:wrap }
+  .top { font-size:11.5px; color:var(--mute); margin-bottom:5px }
+  .top .date { margin-left:auto; font-variant-numeric:tabular-nums }
+  .type { font-size:10.5px; font-weight:650; letter-spacing:.03em; text-transform:uppercase; padding:1px 6px; border-radius:5px }
+  .t-Handoff { color:#7c3aed; background:#f3edff } .t-Spec { color:#2563eb; background:#e9f0ff } .t-PRD { color:#0d9488; background:#e3f7f4 }
+  .t-Change, .t-Ops, .t-Doc { color:var(--ink2); background:var(--col) }
+  @media (prefers-color-scheme: dark) { .t-Handoff{background:#2a1f45} .t-Spec{background:#16264a} .t-PRD{background:#0f302d} }
+  .repo { font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:11px }
+  .title { font-weight:600; font-size:13.5px; line-height:1.35; color:var(--ink); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden }
+  .id { color:var(--mute); font-weight:500; margin-right:4px }
+  .desc { color:var(--ink2); font-size:12.5px; margin-top:3px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden }
+  .foot { margin-top:8px; font-size:11.5px; color:var(--mute) }
+  .status { max-width:62%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; border:1px solid var(--line); border-radius:99px; padding:1px 8px; background:var(--bg) }
+  .prio { display:inline-flex; align-items:center; gap:5px; font-size:11px; font-weight:600; color:var(--ink2) }
+  .prio::before { content:""; width:7px; height:7px; border-radius:50% }
+  .prio.Urgente{color:var(--urg)} .prio.Urgente::before{background:var(--urg)} .prio.Alto{color:var(--alto)} .prio.Alto::before{background:var(--alto)}
+  .prio.Médio{color:var(--med)} .prio.Médio::before{background:var(--med)} .prio.Menor::before{background:var(--menor)}
+  .avatars { margin-left:auto; display:flex }
+  .av { width:20px; height:20px; border-radius:50%; display:grid; place-items:center; font-size:9.5px; font-weight:700; color:#fff;
+        border:2px solid var(--surface); margin-left:-5px; text-transform:uppercase }
+  .pr { display:inline-flex; align-items:center; gap:3px }
+
+  #scrim { position:fixed; inset:0; background:rgba(10,10,15,.18); opacity:0; pointer-events:none; transition:.2s; z-index:3 }
+  #scrim.open { opacity:1; pointer-events:auto }
+  #panel { position:fixed; top:0; right:0; width:min(480px,100%); height:100%; overflow:auto; background:var(--surface);
+           border-left:1px solid var(--line); box-shadow:-16px 0 40px rgba(0,0,0,.12); transform:translateX(102%); transition:transform .22s ease; z-index:4 }
+  #panel.open { transform:none }
+  .ph { padding:18px 22px 14px; border-bottom:1px solid var(--line); position:sticky; top:0; background:var(--surface) }
+  .ph h2 { font-size:18px; line-height:1.3; margin:8px 0 12px; letter-spacing:-.01em }
+  .x { float:right; border:0; background:none; font-size:20px; line-height:1; color:var(--mute); cursor:pointer; padding:2px 4px; border-radius:6px }
+  .x:hover { background:var(--col) }
+  .pb { padding:16px 22px 28px }
+  .props { display:grid; grid-template-columns:118px 1fr; gap:9px 12px; margin:0 0 22px; font-size:13px }
+  .props dt { color:var(--mute) } .props dd { margin:0; color:var(--ink) }
+  .sec { font-size:11.5px; font-weight:650; text-transform:uppercase; letter-spacing:.05em; color:var(--mute); margin:20px 0 8px }
+  .li { display:flex; align-items:center; gap:8px; padding:8px 10px; border:1px solid var(--line); border-radius:9px; margin-bottom:6px; cursor:pointer; background:var(--surface) }
+  .li:hover { border-color:var(--line2); background:var(--bg) }
+  .li .t { flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+  .li .s { font-size:11px; color:var(--mute); white-space:nowrap; max-width:120px; overflow:hidden; text-overflow:ellipsis }
+  .none { color:var(--mute); font-size:12.5px }
+
+  #setup { max-width:620px; margin:48px auto; background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:26px 28px; box-shadow:var(--shadow-h) }
+  #setup h2 { margin:0 0 6px; font-size:18px } #setup p { color:var(--ink2) }
+  #setup textarea { width:100%; height:84px; padding:10px; border:1px solid var(--line); border-radius:8px; background:var(--bg); font-family:ui-monospace, Menlo, monospace; font-size:12px; outline:none }
+  #repos { max-height:260px; overflow:auto; border:1px solid var(--line); border-radius:10px; padding:4px; margin:10px 0 }
+  #repos:empty { display:none }
+  #repos label { display:flex; gap:8px; align-items:center; padding:6px 8px; border-radius:6px; cursor:pointer }
+  #repos label:hover { background:var(--bg) }
   .err { color:var(--urg) }
-  @media (max-width:800px) { main { grid-template-columns:1fr } }
+  @media (max-width:900px) { main { grid-template-columns:1fr } .col { max-height:none } body { display:block } }
 </style>
 </head>
 <body>
 <header>
-  <h1>Docs board</h1>
-  <input id="q" placeholder="Buscar (título, escopo, SPEC-063…)" size="28">
-  <select id="fRepo"><option value="">Todos os repos</option></select>
-  <select id="fType"><option value="">Todos os tipos</option></select>
-  <select id="fWho"><option value="">Qualquer responsável</option></select>
-  <label><input type="checkbox" id="fDone"> mostrar feitos</label>
-  <button id="cfg">Repos e tokens</button>
+  <div class="brand"><span class="logo"><i></i><i></i><i></i></span>Docs board</div>
+  <label class="search"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="q" placeholder="Buscar título, escopo, SPEC-063…"></label>
+  <select id="fRepo" class="ctl"><option value="">Todos os repos</option></select>
+  <select id="fType" class="ctl"><option value="">Todos os tipos</option></select>
+  <select id="fWho" class="ctl"><option value="">Qualquer responsável</option></select>
+  <label class="toggle"><input type="checkbox" id="fDone"> Mostrar feitos</label>
   <span id="sync"></span>
+  <button id="cfg" class="btn">Repos e tokens</button>
 </header>
 
 <section id="setup" hidden>
-  <h2 style="margin-top:0">Configurar</h2>
-  <p>Cole um ou mais tokens do GitHub, um por linha. Use tokens <b>fine-grained, só leitura</b>
-    (Contents: Read, Pull requests: Read, Metadata: Read). Fine-grained vale para um dono só: um token
-    para a sua conta e outro para cada organização. Os tokens ficam só neste navegador (localStorage).</p>
+  <h2>Conectar ao GitHub</h2>
+  <p>Cole um ou mais tokens, um por linha. Use tokens <b>fine-grained, só leitura</b>
+    (Contents, Pull requests e Metadata: Read). Fine-grained vale para um dono só: um token para a sua
+    conta e outro para cada organização. Os tokens ficam só neste navegador.</p>
   <textarea id="tokens" placeholder="github_pat_..."></textarea>
-  <p><button id="loadRepos">Listar repositórios</button> <span id="setupMsg"></span></p>
+  <p class="row"><button id="loadRepos" class="btn">Listar repositórios</button> <span id="setupMsg"></span></p>
   <div id="repos"></div>
-  <p><button id="save">Salvar e abrir o board</button></p>
+  <p><button id="save" class="btn primary">Salvar e abrir o board</button></p>
 </section>
 
 <main id="board" hidden>
-  <div class="col"><h2>Aberto <span id="n0"></span></h2><div id="c0"></div></div>
-  <div class="col"><h2>Em andamento <span id="n1"></span></h2><div id="c1"></div></div>
-  <div class="col"><h2>Feito <span id="n2"></span></h2><div id="c2"></div></div>
+  <section class="col"><div class="col-h"><span class="sd" style="background:var(--open)"></span>Aberto<span class="count" id="n0"></span></div><div class="col-b" id="c0"></div></section>
+  <section class="col"><div class="col-h"><span class="sd" style="background:var(--doing)"></span>Em andamento<span class="count" id="n1"></span></div><div class="col-b" id="c1"></div></section>
+  <section class="col"><div class="col-h"><span class="sd" style="background:var(--done)"></span>Feito<span class="count" id="n2"></span></div><div class="col-b" id="c2"></div></section>
 </main>
+<div id="scrim"></div>
 <aside id="panel"></aside>
 
 <script>
@@ -191,7 +273,7 @@ async function sync() {
   const repos = JSON.parse(localStorage.getItem(LS.repos) || "[]");
   const tokens = JSON.parse(localStorage.getItem(LS.tokens) || "[]");
   if (!repos.length || !tokens.length) return showSetup();
-  $("sync").textContent = "atualizando…";
+  $("sync").innerHTML = `<span class="dot busy"></span>atualizando…`;
   try {
     const res = await Promise.all(repos.map(loadRepo));
     state.docs = res.flatMap((r) => r.docs);
@@ -221,7 +303,9 @@ function fillSelect(sel, values) {
 function render() {
   $("setup").hidden = true; $("board").hidden = false;
   const ago = state.lastSync ? Math.round((Date.now() - state.lastSync) / 1000) : null;
-  $("sync").innerHTML = state.error ? `<span class="err">${esc(state.error)}</span>` : ago === null ? "" : `atualizado há ${ago}s · ${state.docs.length} docs · ${state.prs.length} PRs abertos`;
+  $("sync").innerHTML = state.error ? `<span class="err">${esc(state.error)}</span>`
+    : ago === null ? `<span class="dot busy"></span>carregando…`
+    : `<span class="dot"></span>${ago < 5 ? "agora" : `há ${ago}s`} · ${state.docs.length} docs · ${state.prs.length} PRs`;
   fillSelect($("fRepo"), state.docs.map((d) => d.repo));
   fillSelect($("fType"), state.docs.map((d) => d.type));
   fillSelect($("fWho"), state.docs.flatMap((d) => d.responsavel.split(/,\s*/)));
@@ -233,43 +317,76 @@ function render() {
   const rank = (d) => (d.prio ? PRIOS.indexOf(d.prio) : 9);
   [0, 1, 2].forEach((b) => {
     const items = list.filter((d) => d.bucket === b).sort((a, z) => rank(a) - rank(z) || z.date.localeCompare(a.date));
-    $("n" + b).textContent = `(${items.length})`;
-    $("c" + b).innerHTML = b === 2 && !$("fDone").checked ? "" : items.map(card).join("");
+    $("n" + b).textContent = items.length;
+    $("c" + b).innerHTML = b === 2 && !$("fDone").checked
+      ? `<div class="empty">${items.length} feitos escondidos.<br><a href="#" id="showDone">Mostrar</a></div>`
+      : items.length ? items.map(card).join("") : `<div class="empty">Nada aqui.</div>`;
   });
+  if (state.open) markRelated(state.open);
 }
+
+const AV_COLORS = ["#6366f1", "#0ea5e9", "#14b8a6", "#f59e0b", "#ec4899", "#8b5cf6", "#22c55e", "#ef4444"];
+function avatars(who) {
+  const names = who.split(/,\s*/).filter(Boolean);
+  return names.slice(0, 3).map((n) => {
+    const c = AV_COLORS[[...n].reduce((h, ch) => h + ch.charCodeAt(0), 0) % AV_COLORS.length];
+    const ini = n.split(/\s+/).map((w) => w[0]).join("").slice(0, 2);
+    return `<span class="av" style="background:${c}" title="${esc(n)}">${esc(ini)}</span>`;
+  }).join("");
+}
+function shortTitle(d) { return d.title.replace(/^(SPEC|PRD)-\d+\s*[—-]\s*/i, ""); }
 
 function card(d) {
   const prs = prsFor(d).length;
-  return `<div class="card ${d.prio ? "p-" + d.prio : ""}" data-k="${esc(key(d))}">
-    <div class="meta"><span class="tag">${esc(d.type)}</span>${d.prio ? `<span class="tag ptag ${d.prio}">${d.prio}</span>` : ""}
-      <span>${esc(d.repo.split("/")[1])}</span><span>${esc(d.date)}</span>${prs ? `<span>· ${prs} PR</span>` : ""}</div>
-    <div class="title">${esc(d.type === "Handoff" ? d.title + " · " + d.date : d.id + " — " + d.title.replace(/^(SPEC|PRD)-\d+\s*[—-]\s*/i, ""))}</div>
-    ${d.escopo ? `<div>${esc(d.escopo)}</div>` : ""}
-    <div class="meta"><span>${esc(d.status)}</span>${d.responsavel ? `<span>· ${esc(d.responsavel)}</span>` : ""}</div>
-  </div>`;
+  const handoff = d.type === "Handoff";
+  return `<article class="card ${d.prio ? "p-" + d.prio : ""}" data-k="${esc(key(d))}">
+    <div class="row top"><span class="type t-${esc(d.type)}">${esc(d.type)}</span><span class="repo">${esc(d.repo.split("/")[1])}</span>
+      <span class="date">${esc(d.date)}</span></div>
+    <div class="title">${handoff ? "" : `<span class="id">${esc(d.id)}</span>`}${esc(handoff ? d.title : shortTitle(d))}</div>
+    ${d.escopo ? `<div class="desc">${esc(d.escopo)}</div>` : ""}
+    <div class="row foot">${d.prio ? `<span class="prio ${d.prio}">${d.prio}</span>` : ""}
+      ${d.status ? `<span class="status" title="${esc(d.status)}">${esc(d.status)}</span>` : ""}
+      ${prs ? `<span class="pr" title="PRs abertos que citam">⑂ ${prs}</span>` : ""}
+      <span class="avatars">${avatars(d.responsavel)}</span></div>
+  </article>`;
+}
+
+function markRelated(d) {
+  const rel = new Set(related(d).map(key));
+  document.querySelectorAll(".card").forEach((c) => { c.classList.toggle("hl", rel.has(c.dataset.k)); c.classList.toggle("sel", c.dataset.k === key(d)); });
 }
 
 function openPanel(d) {
+  state.open = d;
   const rel = related(d), prs = prsFor(d);
-  $("panel").innerHTML = `<button id="close" style="float:right">Fechar</button>
-    <div class="meta"><span class="tag">${esc(d.type)}</span>${esc(d.repo)}</div>
-    <h2 style="margin:6px 0">${esc(d.title)}</h2>
-    <p><a href="${esc(d.url)}" target="_blank" rel="noopener">Abrir no GitHub ↗</a></p>
-    <dl>${["status", "prio", "escopo", "proposta", "time", "responsavel", "relacionados"].filter((k) => d[k])
-      .map((k) => `<dt>${k === "prio" ? "Prioridade aberta" : esc(FIELDS[k] || k)}</dt><dd>${esc(d[k])}</dd>`).join("")}</dl>
-    <h3>Ligados</h3>${rel.length ? rel.map((o) => `<div><span class="chip" data-k="${esc(key(o))}">${esc(o.id)}</span>${esc(o.title)} <span class="meta">· ${esc(o.status)}</span></div>`).join("") : '<p class="meta">Nenhum.</p>'}
-    <h3>PRs abertos que citam</h3>${prs.length ? prs.map((p) => `<div><a href="${esc(p.url)}" target="_blank" rel="noopener">#${p.number}</a> ${esc(p.title)} <span class="meta">· ${esc(p.author)}</span></div>`).join("") : '<p class="meta">Nenhum.</p>'}`;
-  $("panel").classList.add("open");
-  document.querySelectorAll(".card").forEach((c) => c.classList.toggle("hl", rel.some((o) => key(o) === c.dataset.k)));
+  const label = { prio: "Prioridade aberta", status: "Status", escopo: "Escopo", proposta: "Proposta", time: "Time", responsavel: "Responsável", relacionados: "Relacionados" };
+  $("panel").innerHTML = `<div class="ph"><button class="x" id="close" aria-label="Fechar">×</button>
+      <div class="row top"><span class="type t-${esc(d.type)}">${esc(d.type)}</span><span class="repo">${esc(d.repo)}</span></div>
+      <h2>${d.type === "Handoff" ? "" : `<span class="id">${esc(d.id)}</span>`}${esc(d.type === "Handoff" ? d.title + " · " + d.date : shortTitle(d))}</h2>
+      <a class="btn primary" href="${esc(d.url)}" target="_blank" rel="noopener">Abrir no GitHub ↗</a></div>
+    <div class="pb"><dl class="props">${Object.keys(label).filter((k) => d[k])
+      .map((k) => `<dt>${label[k]}</dt><dd>${k === "prio" ? `<span class="prio ${d.prio}">${d.prio}</span>` : k === "responsavel" ? `<span class="row">${avatars(d[k])} ${esc(d[k])}</span>` : esc(d[k])}</dd>`).join("")}</dl>
+      <div class="sec">Ligados · ${rel.length}</div>
+      ${rel.length ? rel.map((o) => `<div class="li" data-k="${esc(key(o))}"><span class="type t-${esc(o.type)}">${esc(o.type)}</span>
+        <span class="t">${o.type === "Handoff" ? esc(o.title + " · " + o.date) : `<b>${esc(o.id)}</b> ${esc(shortTitle(o))}`}</span><span class="s">${esc(o.status)}</span></div>`).join("") : '<p class="none">Nenhum documento ligado.</p>'}
+      <div class="sec">PRs abertos que citam · ${prs.length}</div>
+      ${prs.length ? prs.map((p) => `<a class="li" href="${esc(p.url)}" target="_blank" rel="noopener"><b>#${p.number}</b><span class="t">${esc(p.title)}</span><span class="s">${esc(p.author)}</span></a>`).join("") : '<p class="none">Nenhum PR aberto cita este documento.</p>'}
+    </div>`;
+  $("panel").classList.add("open"); $("scrim").classList.add("open");
+  markRelated(d);
+}
+function closePanel() {
+  state.open = null; $("panel").classList.remove("open"); $("scrim").classList.remove("open");
+  document.querySelectorAll(".hl, .sel").forEach((x) => x.classList.remove("hl", "sel"));
 }
 
 document.addEventListener("click", (e) => {
+  if (e.target.id === "showDone") { e.preventDefault(); $("fDone").checked = true; return render(); }
   const c = e.target.closest("[data-k]");
   if (c) { const d = state.docs.find((x) => key(x) === c.dataset.k); if (d) openPanel(d); return; }
-  if (e.target.id === "close" || (!e.target.closest("#panel") && !e.target.closest("header"))) {
-    $("panel").classList.remove("open"); document.querySelectorAll(".hl").forEach((x) => x.classList.remove("hl"));
-  }
+  if (e.target.id === "close" || e.target.id === "scrim") closePanel();
 });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closePanel(); });
 ["q", "fRepo", "fType", "fWho", "fDone"].forEach((id) => $(id).addEventListener("input", render));
 
 // ---------- setup ----------
