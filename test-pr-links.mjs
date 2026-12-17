@@ -104,3 +104,21 @@ test('explicit references fetch old PRs directly instead of relying on the recen
   await attachPullRequestLinks([repo([document])], (ref, target) => client.pullRequest(ref, target));
   assert.equal(document.resolution.verified, true);
 });
+
+test('declared PR lookups are cached: merged for 6 hours, others for 5 minutes', async () => {
+  let now = 0, calls = 0, merged = false;
+  const client = new GitHubClient({ type: 'pat', token: 'test-secret' }, { clock: () => now, fetchImpl: async (input) => {
+    calls++; const number = Number(new URL(input).pathname.split('/').pop());
+    return Response.json(rawPR(number, merged ? {} : { merged: false, merged_at: null, state: 'open' }));
+  } });
+  const target = { full: 'owner/project', branch: 'main' };
+  await client.pullRequest({ number: 7 }, target); await client.pullRequest({ number: 7 }, target);
+  assert.equal(calls, 1, 'second lookup within 5 minutes uses the cache');
+  now += 5 * 60_000 + 1; merged = true;
+  assert.equal((await client.pullRequest({ number: 7 }, target)).merged, true, 'an open PR is re-checked after 5 minutes');
+  assert.equal(calls, 2);
+  now += 5 * 3_600_000; await client.pullRequest({ number: 7 }, target);
+  assert.equal(calls, 2, 'a merged PR stays cached for 6 hours');
+  now += 3_600_000 + 1; await client.pullRequest({ number: 7 }, target);
+  assert.equal(calls, 3, 'and is re-checked afterwards');
+});
