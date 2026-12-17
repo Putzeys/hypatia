@@ -64,6 +64,19 @@ codex --sandbox workspace-write "Use the skill at .agents/skills/md-board-onboar
 
 Other file-editing agents can use the same instructions through their own account/API setup; no direct integration with those providers is bundled. Follow the [agent guide](docs/guides/agents.md) for complete prompts, maintenance, and review steps.
 
+## Command line for your team
+
+From a repository you track (Node.js 20 or newer):
+
+```bash
+npx github:Putzeys/hypatia install                       # copy the skill (+ Claude Code pointer) into this repository
+npx github:Putzeys/hypatia new "Fix duplicate sign-up" --priority high --owner ana
+npx github:Putzeys/hypatia next-id                       # only print the next free ID
+npx github:Putzeys/hypatia validate                      # check docs/board/ against MD Board v1
+```
+
+`new` takes the next free `MDB-NNN` from the working tree **and every fetched branch**, so an ID already used by an open pull request is not reused; run `git fetch` first. After `install`, the same commands work offline with `node .agents/skills/md-board-onboarding/scripts/new.mjs`, and agents find the skill on their own. Add the validator to CI so two branches never merge the same ID.
+
 ## Link work to pull requests
 
 Hypatia separates PRs that **changed a Markdown file**, PRs that **mention its item ID**, and PRs explicitly declared as **resolution evidence**. Add the optional header to an item:
