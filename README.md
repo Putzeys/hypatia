@@ -12,6 +12,10 @@ Named after **Hypatia of Alexandria**, a philosopher, mathematician, and teacher
 
 [Quick start](#quick-start) · [Bring your own agent](#bring-your-own-agent) · [Document structure](docs/guides/repository-structure.md) · [Contribute](CONTRIBUTING.md) · [MIT license](LICENSE)
 
+<p align="center">
+  <img src="assets/hypatia-demo.gif" alt="Hypatia demo: board overview, searching work items, an item's details, and the documents browser, with fictional data" width="960" />
+</p>
+
 ## What it does
 
 - **Board:** follow outcomes, open tasks, owners, priorities, blockers, and related PRs.
