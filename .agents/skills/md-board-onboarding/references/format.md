@@ -107,6 +107,77 @@ Earlier Portuguese v1 files also remain valid. The following aliases normalize t
 
 New files use canonical identifiers. Existing files need not be translated to be readable. If explicitly migrating, change identifiers without translating the human content or changing IDs. Duplicate aliases for the same field or section are invalid. Avoid duplicate cards when adopting v1; retain specifications as evidence and migrate their tracking deliberately.
 
+## Change entries
+
+A change entry records one change that reached the default branch: what changed, why, and what to watch afterwards. Change entries are optional and backward-compatible with v1. They feed the **Release notes** view, which drafts what shipped in a period from these entries and from work items closed in it.
+
+- Directory: `docs/changes/`. Filename: `YYYY-MM-DD-short-description.md`, dated with the day the change reached the default branch. One file per change; never rewrite an old entry to describe a newer change.
+- Title on the first line: `# Human-readable description`, in the repository's language.
+- Metadata between the title and the first section, within the first 20 lines, one line per field:
+
+| Field | v1 rule | Release notes behavior |
+| --- | --- | --- |
+| MD Board | Required to opt in, exactly `1` | Entries without it are read as legacy and not validated |
+| Summary | Optional; one sentence for a reader outside the team | Shown next to the title; otherwise the first paragraph is used |
+| PR | Optional; same syntax as Resolved by | Shown next to the title |
+| Audience | Optional; `customer` (default) or `internal` | `internal` entries are counted, not listed |
+| Type | Optional; `new`, `improved` (default), or `fixed` | Section inside the launch |
+| Highlight | Optional; `yes` or `no` | `yes` opens the launch as a large card |
+| Emoji | Optional; a single emoji | Shown before the title |
+| Image | Optional; https URL | Shown in the card of the published page |
+| Action | Optional; `Label \| https://url` | Call-to-action button |
+
+```markdown
+# Shared boards
+MD Board: 1
+Summary: Invite your team to a board and plan together in real time.
+PR: #481
+Type: new
+Highlight: yes
+Emoji: 🚀
+Image: https://example.com/shared-boards.png
+Action: Try shared boards | https://example.com/boards
+
+## What changed
+Boards can be shared with any member of the workspace.
+
+## After deploy
+Watch invitation errors for a day.
+```
+
+Release notes group entries into **launches**, one per date, newest first. Inside a launch the order is: highlights, New, Improved, then Fixed; a launch without fixes says so.
+
+An optional `docs/changes/README.md` brands the published page with metadata at its top: `Name`, `Logo` (https URL), `Primary color` and `Accent color` (hex), `Bug report` (https URL for the "Found a bug?" button), and `Releases` (https URL for "See all releases"). Missing or invalid values fall back to the repository name and default colors.
+
+The same README can restyle the page with its first fenced `css` block, applied after the default styles. Generate it instead of writing it: `npx github:Putzeys/hypatia release-notes init` creates the README with every field and every variable at its default, plus the selectors as comments, ready to edit. It never overwrites: an existing README without a theme only gains the css block. Most themes only need the variables; the class names below are a stable part of the contract:
+
+```css
+:root {
+  --bg: #0f1115; --ink: #f4f4f5; --muted: #a1a1aa; --card: #181b21; --line: #2a2e37;
+  --radius: 8px; --font: "Inter", system-ui, sans-serif; --heading-font: Georgia, serif;
+}
+.hero h4 { text-transform: uppercase; }
+.launch h2 { color: var(--accent); } /* dates use --primary by default; on a dark background pick a light color */
+```
+
+| Selector | Element |
+| --- | --- |
+| `.brand`, `.top`, `.logo` | One repository's page, its header, and logo (`--primary` and `--accent` come from the metadata) |
+| `.launch`, `.date` | One launch and its date label |
+| `.hero`, `.grid`, `.item` | Highlight card, New/Improved grid, and their cards |
+| `.fixes`, `.nobugs` | Fixed list and the "No bugs this time" message |
+| `.btn`, `.meta`, `.pr` | Call-to-action button, the row that holds it, and the PR reference |
+| `.report`, `footer`, `.releases`, `.release` | "Found a bug?" block, Recent releases footer, and its links |
+| `.llm` | "Prefer not to read?" block with the text for AI assistants |
+
+The block is limited to 20,000 characters and cannot leave the page's `<style>` element. It is plain CSS: it can restyle the page but not run code. Remote fonts or images it references load only in the downloaded page, not in the workspace preview. The page lists change entries only; closed work items stay in the Markdown draft for the agent.
+
+The same customer-facing content is also produced for AI assistants, following the `llms.txt` convention: a title, a short blockquote, and one plain Markdown section per launch, without emoji, HTML, or PR numbers. Publish it as `llms.txt` next to the page; the page links to it with `<link rel="alternate">` and shows it in a "Prefer not to read?" block for people who would rather ask their assistant.
+
+Sections after the metadata are free and follow the repository's language. Write Summary and the title for customers. Use `Audience: internal` for dependency bumps, CI, refactors, and documentation-only changes that customers do not notice. The Release notes view is a deterministic draft, not published copy: an agent may rewrite it for customers with `assets/release-notes.md`, and a person reviews it before publishing.
+
+Files in `docs/changes/` that do not match the filename, or that lack `MD Board: 1`, are still shown in Documents and read by Release notes on a best-effort basis; the validator ignores them.
+
 ## Pull request resolution evidence
 
 `Resolved by` is an optional, backward-compatible v1 header. It must appear with the other metadata before the first section and within the first 20 lines. Accepted forms are `#123` (same repository), `owner/repo#123`, and `https://github.com/owner/repo/pull/123`. Separate multiple references with commas. Empty means no resolution declaration. Invalid syntax is a contract error.

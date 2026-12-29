@@ -20,6 +20,7 @@ Named after **Hypatia of Alexandria**, a philosopher, mathematician, and teacher
 
 - **Board:** follow outcomes, open tasks, owners, priorities, blockers, and related PRs.
 - **Documents:** browse a knowledge base by repository and folder, search its content, follow references, and read the source behind a card.
+- **Release notes:** turn change entries in `docs/changes/` into a branded, themable page of launches (highlight, new, improved, fixed, bug report, recent releases) to download as HTML, an `llms.txt` version for people who would rather ask an AI assistant, and a Markdown draft for an agent to rewrite for customers.
 - **Agent workflows:** onboard a repository, maintain evidence-backed Markdown, and organize documentation while preserving the repository's conventions.
 - **One contract across repositories:** agents share the MD Board v1 format; human content follows each repository's language.
 - **Your account, your API, your files:** the agent authenticates with its provider. Hypatia does not require a hosted Hypatia account or hold your model-provider credentials.
@@ -77,6 +78,8 @@ npx github:Putzeys/hypatia install                       # copy the skill (+ Cla
 npx github:Putzeys/hypatia new "Fix duplicate sign-up" --priority high --owner ana
 npx github:Putzeys/hypatia next-id                       # only print the next free ID
 npx github:Putzeys/hypatia validate                      # check docs/board/ against MD Board v1
+npx github:Putzeys/hypatia release-notes init           # editable brand and theme in docs/changes/README.md
+npx github:Putzeys/hypatia release-notes --from 2026-12-01 --to 2026-12-31 --format html > release-notes.html   # or --format llms > llms.txt
 ```
 
 `new` takes the next free `MDB-NNN` from the working tree **and every fetched branch**, so an ID already used by an open pull request is not reused; run `git fetch` first. After `install`, the same commands work offline with `node .agents/skills/md-board-onboarding/scripts/new.mjs`, and agents find the skill on their own. Add the validator to CI so two branches never merge the same ID.

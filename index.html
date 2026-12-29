@@ -187,6 +187,11 @@
   .doc-file:hover { background:var(--bg) } .doc-file.active { background:var(--accent-soft); color:var(--accent); border-color:var(--line) }
   .doc-file small,.reference-link small { display:block; color:var(--mute); font-size:10px; margin-top:3px }
   .doc-main { padding:28px 36px 64px; min-width:0; max-width:100% }
+  .release { max-width:1000px; margin:0 auto; width:100%; padding:28px 32px } .release .row { gap:10px; margin:14px 0 }
+  .seg { display:inline-flex } .seg .btn { border-radius:0 } .seg .btn:first-child { border-radius:8px 0 0 8px } .seg .btn:last-child { border-radius:0 8px 8px 0; margin-left:-1px }
+  .seg .btn[aria-pressed="true"] { background:var(--accent-soft); color:var(--accent); border-color:var(--accent) }
+  #relBody pre code { white-space:pre-wrap; overflow-wrap:anywhere }
+  #relFrame { width:100%; height:max(560px, calc(100vh - 300px)); border:1px solid var(--line); border-radius:14px; background:#f7f4f1 }
   .reader-empty { max-width:500px; margin:14vh auto; text-align:center; color:var(--ink2); line-height:1.8 }
   .reader-empty h2 { color:var(--ink); font-size:26px; letter-spacing:-.03em }
   .reader-header { padding:0 0 22px; position:static; background:none; border-bottom:1px solid var(--line); backdrop-filter:none; align-items:flex-start; justify-content:space-between }
@@ -228,6 +233,7 @@
 <nav id="views" class="views" hidden role="tablist" aria-label="Workspace views">
   <button id="boardTab" role="tab" aria-selected="true" aria-controls="board" class="view-tab">Board</button>
   <button id="documentsTab" role="tab" aria-selected="false" aria-controls="documents" class="view-tab">Documents <span id="documentCount">0</span></button>
+  <button id="releaseTab" role="tab" aria-selected="false" aria-controls="release" class="view-tab">Release notes</button>
 </nav>
 <section id="setup" hidden aria-labelledby="setupTitle">
   <span class="eyebrow">One local workspace · all your repositories</span>
@@ -299,6 +305,16 @@
       <section class="doc-references"><h3>Referenced by</h3><div id="docBacklinks"></div></section>
     </article>
   </div>
+</section>
+<section id="release" class="doc-main release" hidden aria-label="Release notes">
+  <span class="eyebrow">What shipped</span>
+  <p class="none">One launch per date, newest first: highlights, then new, improved, and fixed. Built from change entries (<code>docs/changes/YYYY-MM-DD-*.md</code>, brand in <code>docs/changes/README.md</code>); <code>Audience: internal</code> entries are left out. The Markdown draft adds closed work items, for your agent to rewrite with <code>assets/release-notes.md</code>. LLMs is the same content as <code>llms.txt</code>, for people who would rather ask an AI assistant. <b>Copy theme template</b> gives an editable brand and theme for <code>docs/changes/README.md</code> (same as <code>hypatia release-notes init</code>). Remote images only load in the downloaded page.</p>
+  <div class="row"><label>From <input type="date" id="relFrom" class="ctl"></label><label>To <input type="date" id="relTo" class="ctl"></label>
+    <select id="relRepo" class="ctl" aria-label="Release notes repository"><option value="">All repositories</option></select>
+    <span class="seg" role="group" aria-label="Release notes format"><button id="relPageBtn" class="btn" aria-pressed="true">Page</button><button id="relMdBtn" class="btn" aria-pressed="false">Markdown</button><button id="relLlmBtn" class="btn" aria-pressed="false">LLMs</button></span>
+    <button id="relCopy" class="btn">Copy for LLMs</button><button id="relDownload" class="btn primary">Download HTML</button><button id="relTheme" class="btn" title="Brand and theme template for docs/changes/README.md">Copy theme template</button><span id="relMsg" role="status" class="none"></span></div>
+  <iframe id="relFrame" title="Release notes page preview" sandbox="allow-popups allow-popups-to-escape-sandbox"></iframe>
+  <div id="relBody" class="markdown-body" hidden></div>
 </section>
 <div id="scrim"></div>
 <aside id="panel" role="dialog" aria-modal="true" aria-label="Document details" hidden tabindex="-1"></aside>
@@ -406,7 +422,186 @@ function parseDoc(path, text) {
   meta.mentions = meta.mentions.filter((id) => id !== meta.id);
   return meta;
 }
-if (typeof module !== "undefined") module.exports = { parseDoc, bucket, openPriority, openItems, field, statusLabel };
+// Release notes: what shipped between two dates, built from change entries (docs/changes/YYYY-MM-DD-*.md,
+// see "Change entries" in the contract) and work items closed in the period. One launch per date, newest
+// first; inside a launch, highlights, then new, improved, and fixed. Hypatia only assembles the evidence:
+// the Markdown draft is for an agent to rewrite, the page is for a person to review before publishing.
+const CHANGE_FIELD = /^(?:MD Board|Summary|PR|Audience|Type|Highlight|Emoji|Image|Action):/;
+const CHANGE_TYPES = ["new", "improved", "fixed"];
+const httpsUrl = (value) => /^https:\/\/[^\s"'<>`]+$/.test(value) ? value : "";
+function changeEntry(path, text) {
+  const date = path.match(/^docs\/changes\/(\d{4}-\d{2}-\d{2})-[^/]+\.md$/)?.[1];
+  if (!date) return null;
+  text = stripCode(text);
+  const lines = text.split("\n"), end = lines.findIndex((line) => /^##\s/.test(line));
+  const head = lines.slice(0, Math.min(end < 0 ? lines.length : end, 20)).join("\n");
+  const title = (text.match(/^#\s+(.+)$/m) || [, path.split("/").pop().slice(11, -3)])[1].trim();
+  // Entries without the optional fields (written before the contract had them) fall back to the first paragraph.
+  const body = text.replace(/^#[^\n]*\n/, "").split("\n").filter((line) => !CHANGE_FIELD.test(line)).join("\n")
+    .split(/\n\s*\n|\n(?=\s*[-*]\s)/).map((part) => part.trim()).find((part) => part && !/^#/.test(part)) || "";
+  const fallback = body.replace(/^[-*]\s+/, "").replace(/^\*\*[^*]+\*\*[:.]?\s*/, "").replace(/\s*\n\s*/g, " ").trim();
+  const summary = field(head, "Summary") || (fallback.length > 280 ? fallback.slice(0, 277).replace(/\s+\S*$/, "") + "…" : fallback);
+  const pr = (field(head, "PR") ? "PR: " + field(head, "PR") : text).match(/PR[^\n#]*?((?:[\w.-]+\/[\w.-]+)?#\d+|https:\/\/github\.com\/[^\s)]+\/pull\/\d+)/)?.[1] || "";
+  const type = field(head, "Type").toLowerCase(), action = field(head, "Action").match(/^(.+?)\s*\|\s*(\S+)$/);
+  return { date, title, summary, pr, internal: field(head, "Audience").toLowerCase() === "internal",
+    type: CHANGE_TYPES.includes(type) ? type : "improved", highlight: field(head, "Highlight").toLowerCase() === "yes",
+    emoji: [...field(head, "Emoji")].slice(0, 4).join(""), image: httpsUrl(field(head, "Image")),
+    action: action && httpsUrl(action[2]) ? { label: action[1], url: action[2] } : null };
+}
+// Default theme of the release page. The page's :root and the editable template (`hypatia release-notes init`)
+// both come from here, so the template always lists every variable with its real default.
+const RELEASE_THEME = [
+  ["--bg", "#f7f4f1", "page background"], ["--ink", "#1d1b22", "main text"], ["--muted", "#55505e", "secondary text"],
+  ["--card", "#fff", "cards and lists"], ["--line", "#e7e1dc", "borders"], ["--radius", "20px", "corner radius"],
+  ["--font", 'ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif', "body font"], ["--heading-font", "var(--font)", "title font"]
+];
+const RELEASE_SELECTORS = [
+  [".top", "header with the name and logo"], [".launch h2", "launch date (uses --primary; pick a light color on dark backgrounds)"],
+  [".hero", "highlight card"], [".item", "New and Improved cards"], [".fixes li", "Fixed items"], [".nobugs", '"No bugs this time"'],
+  [".btn", "call-to-action buttons"], [".report", '"Found a bug?" block'], ["footer", "Recent releases footer"], [".llm", '"Prefer not to read?" block']
+];
+function releaseTemplate(name) {
+  return `# Release notes
+Name: ${name}
+Logo:
+Primary color: #6a0572
+Accent color: #ff5c77
+Bug report:
+Releases:
+
+Brand and theme of the Release notes page generated by Hypatia from the change entries in this folder.
+Fill in or remove the fields above (Logo, Bug report and Releases take https URLs; colors are hex) and edit the
+css block below: change a variable, or uncomment a selector. See "Change entries" in the MD Board v1 contract.
+
+\`\`\`css
+:root {
+${RELEASE_THEME.map(([name, value, label]) => `  ${name}: ${value}; /* ${label} */`).join("\n")}
+}
+${RELEASE_SELECTORS.map(([selector, label]) => `/* ${selector} { } ${label} */`).join("\n")}
+\`\`\`
+`;
+}
+// Optional brand for the page: metadata at the top of docs/changes/README.md.
+function releaseBrand(files, repo) {
+  const file = files.find((entry) => entry.repo === repo && entry.path === "docs/changes/README.md");
+  const head = file ? stripCode(file.text).split("\n").slice(0, 20).join("\n") : "";
+  const color = (value, fallback) => /^#[0-9a-f]{3}(?:[0-9a-f]{3})?$/i.test(value) ? value : fallback;
+  return { name: field(head, "Name") || repo, logo: httpsUrl(field(head, "Logo")), primary: color(field(head, "Primary color"), "#6a0572"),
+    accent: color(field(head, "Accent color"), "#ff5c77"), bugReport: httpsUrl(field(head, "Bug report")), releases: httpsUrl(field(head, "Releases")),
+    // Theme: the first ```css block, applied over the default page CSS. "<" is escaped so it cannot close the <style> tag.
+    css: (file?.text.replace(/\r\n/g, "\n").match(/^```css\n([\s\S]*?)^```\s*$/m)?.[1] || "").slice(0, 20_000).replace(/</g, "\\3C ") };
+}
+function releaseData(files, from, to) {
+  const inRange = (date) => date && date >= from && date <= to, repos = new Map();
+  const repoData = (repo) => repos.get(repo) || repos.set(repo, { repo, launches: new Map(), closed: [], internal: 0 }).get(repo);
+  for (const file of files) {
+    const change = changeEntry(file.path, file.text);
+    if (change) {
+      if (!inRange(change.date)) continue;
+      if (change.internal) { repoData(file.repo).internal++; continue; }
+      const launches = repoData(file.repo).launches;
+      (launches.get(change.date) || launches.set(change.date, []).get(change.date)).push({ ...change, url: file.url || "" });
+      continue;
+    }
+    if (!/^docs\/board\/MDB-\d+/i.test(file.path)) continue;
+    const d = parseDoc(file.path, file.text);
+    if (d?.format && normalizeStatus(d.status) === "done" && inRange(d.updated)) repoData(file.repo).closed.push({ date: d.updated, title: d.title, pr: d.resolvedBy, note: d.note, url: file.url || "" });
+  }
+  const rank = (c) => c.highlight ? 0 : 1 + CHANGE_TYPES.indexOf(c.type);
+  return [...repos.values()].filter((r) => r.launches.size || r.closed.length).sort((a, b) => a.repo.localeCompare(b.repo)).map((r) => ({ ...r, brand: releaseBrand(files, r.repo),
+    launches: [...r.launches].sort(([a], [b]) => b.localeCompare(a)).map(([date, changes]) => ({ date, changes: changes.sort((a, b) => rank(a) - rank(b) || a.title.localeCompare(b.title)) })),
+    closed: r.closed.sort((a, b) => b.date.localeCompare(a.date)) }));
+}
+const TYPE_LABELS = { new: "New", improved: "Improved", fixed: "Fixed" };
+function releaseNotes(files, from, to) {
+  const line = (c) => `${c.emoji ? c.emoji + " " : ""}**${c.title}**${c.pr ? ` · ${c.pr}` : ""}${c.summary ? ` — ${c.summary}` : ""}${c.url ? ` ([source](${c.url}))` : ""}${c.action ? ` · [${c.action.label}](${c.action.url})` : ""}`;
+  const sections = releaseData(files, from, to).map((r) => [`## ${r.repo}`,
+    ...r.launches.map((l) => [`### ${l.date}`, ...l.changes.filter((c) => c.highlight).map((c) => `⭐ ${line(c)}`),
+      ...CHANGE_TYPES.map((type) => { const items = l.changes.filter((c) => !c.highlight && c.type === type); return items.length ? `**${TYPE_LABELS[type]}**\n${items.map((c) => "- " + line(c)).join("\n")}` : ""; })].filter(Boolean).join("\n\n")),
+    r.closed.length ? `### Closed work items\n${r.closed.map((c) => `- **${c.title}**${c.pr ? ` · ${c.pr}` : ""}${c.note ? ` — ${c.note}` : ""}${c.url ? ` ([source](${c.url}))` : ""}`).join("\n")}` : "",
+    r.internal ? `*${r.internal} internal change${r.internal === 1 ? "" : "s"} not listed.*` : ""].filter(Boolean).join("\n\n"));
+  return `# Release notes · ${from} → ${to}\n\n${sections.length ? sections.join("\n\n") : "Nothing shipped in this period: no customer-facing change entries in docs/changes/ or work items closed between these dates."}\n`;
+}
+// The same customer-facing content for AI assistants, following the llms.txt convention: a title, a short
+// blockquote, then plain Markdown sections. No emoji, HTML, or PR numbers; ISO dates; content as written.
+function releaseLlms(files, from, to) {
+  const repos = releaseData(files, from, to).filter((r) => r.launches.length), many = repos.length > 1;
+  const clean = (text) => text.replace(/[`*]/g, "").replace(/\s+/g, " ").trim();
+  const item = (c) => `- ${c.highlight ? "Highlight, " : ""}${c.type}: ${clean(c.title)}${c.summary ? ` — ${clean(c.summary)}` : ""}${c.action ? ` (${clean(c.action.label)}: ${c.action.url})` : ""}`;
+  const sections = repos.map((r) => [many ? `## ${r.brand.name}` : "", ...r.launches.map((l) => `${many ? "###" : "##"} ${l.date}\n${l.changes.map(item).join("\n")}`)].filter(Boolean).join("\n\n"));
+  return `# ${repos.map((r) => r.brand.name).join(", ") || "Release notes"}: what changed from ${from} to ${to}
+
+> Customer-facing release notes for AI assistants. One section per launch date, newest first; inside each, the highlight, then new, improved, and fixed. Internal changes are omitted. Entries are in the product's own language.
+
+${sections.length ? sections.join("\n\n") : "Nothing shipped in this period."}
+`;
+}
+// A self-contained HTML page for customers: change entries only (work items stay in the Markdown draft).
+// Every value is escaped; links and images must be https; colors must be hex.
+function releasePage(files, from, to) {
+  const e = esc, plain = (text) => e(text.replace(/[`*]/g, ""));
+  const day = (date) => new Date(date + "T00:00:00Z").toLocaleDateString("en", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
+  const link = (url, label, cls = "btn") => `<a class="${cls}" href="${e(url)}" target="_blank" rel="noopener">${e(label)}</a>`;
+  const card = (c, cls) => `<article class="${cls}">${c.image ? `<img src="${e(c.image)}" alt="">` : ""}<h4>${c.emoji ? `<span class="emoji">${e(c.emoji)}</span> ` : ""}${plain(c.title)}</h4>${c.summary ? `<p>${plain(c.summary)}</p>` : ""}${c.action || c.pr ? `<div class="meta">${c.action ? link(c.action.url, c.action.label) : ""}${c.pr ? `<span class="pr">${e(c.pr)}</span>` : ""}</div>` : ""}</article>`;
+  const data = releaseData(files, from, to).filter((r) => r.launches.length);
+  // With several repositories on one page their themes all apply; filter by repository for a faithful theme.
+  const themes = [...new Set(data.map((r) => r.brand.css).filter(Boolean))];
+  const repos = data.map((r, index) => {
+    const b = r.brand, anchor = (date) => `r${index}-${date}`;
+    const launches = r.launches.map((l) => {
+      const of = (type) => l.changes.filter((c) => !c.highlight && c.type === type);
+      const fixed = of("fixed");
+      return `<section class="launch" id="${anchor(l.date)}"><h2><span class="date">${e(day(l.date))}</span></h2>
+${l.changes.filter((c) => c.highlight).map((c) => card(c, "hero")).join("")}
+${of("new").length ? `<h3>✨ New</h3><div class="grid">${of("new").map((c) => card(c, "item")).join("")}</div>` : ""}
+${of("improved").length ? `<h3>⚡ Improved</h3><div class="grid">${of("improved").map((c) => card(c, "item")).join("")}</div>` : ""}
+<h3>🐛 Fixed</h3>${fixed.length ? `<ul class="fixes">${fixed.map((c) => `<li><span class="emoji">${e(c.emoji || "🐛")}</span><div><strong>${plain(c.title)}</strong>${c.summary ? ` ${plain(c.summary)}` : ""}</div></li>`).join("")}</ul>` : `<p class="nobugs">No bugs this time 🎉</p>`}
+</section>`;
+    }).join("\n");
+    return `<div class="brand" style="--primary:${b.primary};--accent:${b.accent}">
+<header class="top">${b.logo ? `<img class="logo" src="${e(b.logo)}" alt="">` : ""}<div><h1>${e(b.name)}</h1><p>What's new · ${e(day(from))} – ${e(day(to))}</p></div></header>
+${launches}
+${b.bugReport ? `<section class="report"><h3>🐛 Found a bug?</h3><p>Help us squash it. Your feedback is invaluable.</p>${link(b.bugReport, "Report a bug")}</section>` : ""}
+<footer><h3>🚀 Recent releases</h3><div class="releases">${r.launches.map((l) => `<a class="release" href="#${anchor(l.date)}">${e(day(l.date))}</a>`).join("")}</div>${b.releases ? link(b.releases, "See all releases") : ""}</footer>
+</div>`;
+  });
+  return `<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>What's new</title><link rel="alternate" type="text/markdown" href="llms.txt" title="Release notes for AI assistants">
+<style>
+:root{${RELEASE_THEME.map(([name, value]) => `${name}:${value}`).join(";")}}
+*{box-sizing:border-box}body{margin:0;font:16px/1.6 var(--font);color:var(--ink);background:var(--bg)}
+h1,h2,h3,h4{font-family:var(--heading-font)}
+.brand{max-width:860px;margin:0 auto;padding:32px 20px 0}
+.top{display:flex;align-items:center;gap:16px;padding:28px;border-radius:calc(var(--radius) + 4px);color:#fff;background:linear-gradient(135deg,var(--primary),var(--accent))}
+.top h1{margin:0;font-size:clamp(28px,5vw,44px);letter-spacing:-.03em;line-height:1.1}.top p{margin:4px 0 0;opacity:.85}
+.logo{width:56px;height:56px;border-radius:calc(var(--radius) * .7);object-fit:cover;background:#fff}
+.launch{margin:40px 0}.launch h2{margin:0 0 16px;font-size:14px;text-transform:uppercase;letter-spacing:.08em;color:var(--primary)}
+.date{padding:4px 12px;border-radius:99px;background:color-mix(in srgb,var(--primary) 12%,transparent)}
+h3{margin:28px 0 12px;font-size:20px;letter-spacing:-.01em}
+.hero,.item{background:var(--card);border-radius:var(--radius);padding:24px;box-shadow:0 1px 2px rgba(0,0,0,.05),0 8px 24px rgba(0,0,0,.05)}
+.hero{border:2px solid var(--accent);padding:32px}.hero h4{font-size:clamp(24px,4vw,34px);line-height:1.15;letter-spacing:-.02em;margin:0 0 10px}
+.item h4{margin:0 0 6px;font-size:18px}.hero p,.item p{margin:0;color:var(--muted)}
+.hero img,.item img{display:block;width:100%;border-radius:calc(var(--radius) * .7);margin:0 0 18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.meta{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px}.pr{font-size:13px;color:var(--muted);opacity:.8}
+.btn{display:inline-block;padding:10px 18px;border-radius:99px;background:var(--accent);color:#fff;text-decoration:none;font-weight:600}
+.btn:hover{filter:brightness(.95)}
+.fixes{list-style:none;margin:0;padding:0;display:grid;gap:10px}.fixes li{display:flex;gap:12px;background:var(--card);border-radius:calc(var(--radius) * .7);padding:14px 16px}
+.fixes .emoji{font-size:20px}.fixes div{color:var(--muted)}.fixes strong{color:var(--ink)}
+.nobugs{margin:0;padding:14px 16px;border-radius:calc(var(--radius) * .7);background:var(--card);color:var(--muted)}
+.report{margin:40px 0;padding:24px;border-radius:var(--radius);background:var(--card);border:1px dashed var(--primary)}.report h3{margin-top:0}
+footer{margin:40px 0 32px;padding:28px;border-radius:calc(var(--radius) + 4px);color:#fff;background:var(--primary)}footer h3{margin:0 0 14px}
+.releases{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}.release{padding:6px 12px;border-radius:99px;border:1px solid rgba(255,255,255,.5);color:#fff;text-decoration:none;font-size:14px}
+.empty{max-width:860px;margin:80px auto;text-align:center;color:var(--muted)}
+.llm{max-width:860px;margin:0 auto 40px;padding:0 20px}.llm>div{padding:24px;border-radius:var(--radius);background:var(--card);border:1px solid var(--line)}.llm h3{margin:0 0 6px}.llm p{margin:0 0 12px;color:var(--muted)}
+.llm summary{cursor:pointer;font-weight:600}.llm pre{margin:12px 0 0;padding:16px;border-radius:12px;background:var(--bg);white-space:pre-wrap;font:13px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ink)}
+</style>${themes.length ? `<style>\n${themes.join("\n")}\n</style>` : ""}</head><body>
+${repos.length ? repos.join("\n") : `<p class="empty">Nothing shipped in this period.</p>`}
+${repos.length ? `<section class="llm"><div><h3>🤖 Prefer not to read?</h3><p>Paste this into your AI assistant and ask what changed for you. It is also published as <code>llms.txt</code> next to this page.</p><details><summary>Text for AI assistants</summary><pre>${e(releaseLlms(files, from, to))}</pre></details></div></section>` : ""}
+</body></html>
+`;
+}
+if (typeof module !== "undefined") module.exports = { parseDoc, bucket, openPriority, openItems, field, statusLabel, releaseNotes, releasePage, releaseLlms, releaseData, releaseTemplate, changeEntry };
 
 // ---------- GitHub (through the local process) ----------
 const state = { docs: [], files: [], prs: [], lastSync: 0, error: "", view: "all", tab: "board", demo: false, demoServer: false, configuring: false, syncing: false, localAvailable: false, settings: null, csrf: "", formatIssues: [], prWarnings: [] };
@@ -479,6 +674,7 @@ function render() {
   $("workspace").hidden = state.tab !== "board"; $("boardFooter").hidden = state.tab !== "board";
   $("board").hidden = state.tab !== "board"; $("views").hidden = false;
   $("documents").hidden = state.tab !== "documents"; $("refresh").hidden = state.demo;
+  $("release").hidden = state.tab !== "release"; $("releaseTab").setAttribute("aria-selected", String(state.tab === "release"));
   $("boardTab").setAttribute("aria-selected", String(state.tab === "board"));
   $("documentsTab").setAttribute("aria-selected", String(state.tab === "documents"));
   $("documentCount").textContent = state.files.length;
@@ -522,6 +718,7 @@ function render() {
   });
   if (state.open) markRelated(state.open);
   if (state.tab === "documents") renderDocuments();
+  if (state.tab === "release") renderRelease();
 }
 
 const AV_COLORS = ["#6366f1", "#0ea5e9", "#14b8a6", "#f59e0b", "#ec4899", "#8b5cf6", "#22c55e", "#ef4444"];
@@ -622,6 +819,46 @@ function fileTitle(file) { return (file.text.match(/^#\s+(.+)$/m) || [, file.pat
 function switchTab(tab) { state.tab = tab; closePanel(); render(); }
 $("boardTab").onclick = () => switchTab("board");
 $("documentsTab").onclick = () => switchTab("documents");
+$("releaseTab").onclick = () => switchTab("release");
+{ const day = (offset) => new Date(Date.now() - offset * 86_400_000).toISOString().slice(0, 10); $("relFrom").value = day(7); $("relTo").value = day(0); }
+let releaseView = "page", releaseDemoRange = false;
+function releaseArgs() { return [state.files.filter((file) => !$("relRepo").value || file.repo === $("relRepo").value), $("relFrom").value, $("relTo").value]; }
+// What each view copies and downloads: the page copies its LLM text, since HTML is not useful in a chat.
+const RELEASE_VIEWS = {
+  page: { copy: "Copy for LLMs", text: () => releaseLlms(...releaseArgs()), download: "Download HTML", file: () => [releasePage(...releaseArgs()), "text/html", "html"] },
+  markdown: { copy: "Copy Markdown", text: () => releaseNotes(...releaseArgs()), download: "Download Markdown", file: () => [releaseNotes(...releaseArgs()), "text/markdown", "md"] },
+  llms: { copy: "Copy for LLMs", text: () => releaseLlms(...releaseArgs()), download: "Download llms.txt", file: () => [releaseLlms(...releaseArgs()), "text/plain", "llms.txt"] }
+};
+function renderRelease() {
+  // The fictional demo data is dated December 2026; open the demo on that month.
+  if ((state.demo || state.demoServer) && !releaseDemoRange) { releaseDemoRange = true; $("relFrom").value = "2026-12-01"; $("relTo").value = "2026-12-31"; }
+  fillSelect($("relRepo"), state.files.map((file) => file.repo));
+  [["relPageBtn", "page"], ["relMdBtn", "markdown"], ["relLlmBtn", "llms"]].forEach(([id, view]) => $(id).setAttribute("aria-pressed", String(releaseView === view)));
+  $("relCopy").textContent = RELEASE_VIEWS[releaseView].copy; $("relDownload").textContent = RELEASE_VIEWS[releaseView].download; $("relMsg").textContent = "";
+  $("relFrame").hidden = releaseView !== "page"; $("relBody").hidden = releaseView === "page";
+  if (releaseView === "page") $("relFrame").srcdoc = releasePage(...releaseArgs());
+  else if (releaseView === "markdown") $("relBody").innerHTML = MDBoardMarkdown.renderMarkdown(releaseNotes(...releaseArgs()));
+  else $("relBody").innerHTML = `<pre><code>${esc(releaseLlms(...releaseArgs()))}</code></pre>`;
+}
+["relFrom", "relTo", "relRepo"].forEach((id) => $(id).addEventListener("input", renderRelease));
+[["relPageBtn", "page"], ["relMdBtn", "markdown"], ["relLlmBtn", "llms"]].forEach(([id, view]) => { $(id).onclick = () => { releaseView = view; renderRelease(); }; });
+$("relCopy").onclick = async () => {
+  try { await navigator.clipboard.writeText(RELEASE_VIEWS[releaseView].text()); $("relMsg").textContent = "Copied."; }
+  catch { $("relMsg").textContent = "Copy failed. Use the Markdown or LLMs view and select the text."; }
+};
+// The template the CLI's `release-notes init` writes, named after the selected (or first) repository's brand.
+$("relTheme").onclick = async () => {
+  const repo = $("relRepo").value || state.files.find((file) => file.path.startsWith("docs/changes/"))?.repo || state.files[0]?.repo || "";
+  const brand = releaseBrand(state.files, repo), name = brand.name === repo ? repo.split("/").pop() : brand.name;
+  try { await navigator.clipboard.writeText(releaseTemplate(name || "Your product")); $("relMsg").textContent = `Copied. Paste it into ${repo ? repo + "/" : ""}docs/changes/README.md and edit it.`; }
+  catch { $("relMsg").textContent = "Copy failed. Run: npx github:Putzeys/hypatia release-notes init"; }
+};
+$("relDownload").onclick = () => {
+  const [content, type, ext] = RELEASE_VIEWS[releaseView].file(), a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([content], { type }));
+  a.download = ext === "llms.txt" ? "llms.txt" : `release-notes-${$("relFrom").value}-${$("relTo").value}.${ext}`; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
 $("refresh").onclick = async () => {
   $("refresh").disabled = true;
   try { await sync(true); } finally { $("refresh").disabled = false; }
@@ -670,14 +907,15 @@ function renderDocuments() {
 $("views").addEventListener("keydown", (event) => {
   if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
   event.preventDefault();
-  const next = event.key === "Home" ? "board" : event.key === "End" ? "documents" : state.tab === "board" ? "documents" : "board";
-  switchTab(next); $(next === "board" ? "boardTab" : "documentsTab").focus();
+  const tabs = ["board", "documents", "release"], at = tabs.indexOf(state.tab);
+  const next = event.key === "Home" ? tabs[0] : event.key === "End" ? tabs[2] : tabs[(at + (event.key === "ArrowRight" ? 1 : 2)) % 3];
+  switchTab(next); $(next === "board" ? "boardTab" : next + "Tab").focus();
 });
 
 // ---------- setup ----------
 function showSetup() {
   closePanel(); state.configuring = true;
-  ["workspace", "boardFooter", "board", "documents", "views", "refresh"].forEach((id) => $(id).hidden = true);
+  ["workspace", "boardFooter", "board", "documents", "release", "views", "refresh"].forEach((id) => $(id).hidden = true);
   $("setup").hidden = false; $("cancelSetup").hidden = !state.files.length && !state.demo;
   $("localHint").hidden = state.localAvailable;
   $("loadRepos").disabled = !state.localAvailable; $("save").disabled = !state.localAvailable;
