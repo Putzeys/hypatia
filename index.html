@@ -187,6 +187,7 @@
   .doc-file:hover { background:var(--bg) } .doc-file.active { background:var(--accent-soft); color:var(--accent); border-color:var(--line) }
   .doc-file small,.reference-link small { display:block; color:var(--mute); font-size:10px; margin-top:3px }
   .doc-main { padding:28px 36px 64px; min-width:0; max-width:100% }
+  .release { max-width:1000px; margin:0 auto; width:100%; padding:28px 32px } .release .row { gap:10px; margin:14px 0 }
   .reader-empty { max-width:500px; margin:14vh auto; text-align:center; color:var(--ink2); line-height:1.8 }
   .reader-empty h2 { color:var(--ink); font-size:26px; letter-spacing:-.03em }
   .reader-header { padding:0 0 22px; position:static; background:none; border-bottom:1px solid var(--line); backdrop-filter:none; align-items:flex-start; justify-content:space-between }
@@ -228,6 +229,7 @@
 <nav id="views" class="views" hidden role="tablist" aria-label="Workspace views">
   <button id="boardTab" role="tab" aria-selected="true" aria-controls="board" class="view-tab">Board</button>
   <button id="documentsTab" role="tab" aria-selected="false" aria-controls="documents" class="view-tab">Documents <span id="documentCount">0</span></button>
+  <button id="releaseTab" role="tab" aria-selected="false" aria-controls="release" class="view-tab">Release notes</button>
 </nav>
 <section id="setup" hidden aria-labelledby="setupTitle">
   <span class="eyebrow">One local workspace · all your repositories</span>
@@ -299,6 +301,14 @@
       <section class="doc-references"><h3>Referenced by</h3><div id="docBacklinks"></div></section>
     </article>
   </div>
+</section>
+<section id="release" class="doc-main release" hidden aria-label="Release notes">
+  <span class="eyebrow">What shipped</span>
+  <p class="none">Drafted from change entries (<code>docs/changes/YYYY-MM-DD-*.md</code>) and work items closed in the period; <code>Audience: internal</code> entries are left out. Copy it, or hand it to your agent with the release-notes prompt (<code>assets/release-notes.md</code>) to rewrite for customers.</p>
+  <div class="row"><label>From <input type="date" id="relFrom" class="ctl"></label><label>To <input type="date" id="relTo" class="ctl"></label>
+    <select id="relRepo" class="ctl" aria-label="Release notes repository"><option value="">All repositories</option></select>
+    <button id="relCopy" class="btn primary">Copy Markdown</button><span id="relMsg" role="status" class="none"></span></div>
+  <div id="relBody" class="markdown-body"></div>
 </section>
 <div id="scrim"></div>
 <aside id="panel" role="dialog" aria-modal="true" aria-label="Document details" hidden tabindex="-1"></aside>
@@ -406,7 +416,52 @@ function parseDoc(path, text) {
   meta.mentions = meta.mentions.filter((id) => id !== meta.id);
   return meta;
 }
-if (typeof module !== "undefined") module.exports = { parseDoc, bucket, openPriority, openItems, field, statusLabel };
+// Release notes: a Markdown draft of what shipped between two dates, built from change entries
+// (docs/changes/YYYY-MM-DD-*.md, see the contract) and the work items closed in that period.
+// Agents can rewrite it for customers; Hypatia only assembles the evidence.
+const CHANGE_FIELD = /^(?:Summary|PR|Audience):/;
+function changeEntry(path, text) {
+  const date = path.match(/^docs\/changes\/(\d{4}-\d{2}-\d{2})-[^/]+\.md$/)?.[1];
+  if (!date) return null;
+  text = stripCode(text);
+  const lines = text.split("\n"), end = lines.findIndex((line) => /^##\s/.test(line));
+  const head = lines.slice(0, Math.min(end < 0 ? lines.length : end, 20)).join("\n");
+  const title = (text.match(/^#\s+(.+)$/m) || [, path.split("/").pop().slice(11, -3)])[1].trim();
+  // Entries without the optional fields (written before the contract had them) fall back to the first paragraph.
+  const body = text.replace(/^#[^\n]*\n/, "").split("\n").filter((line) => !CHANGE_FIELD.test(line)).join("\n")
+    .split(/\n\s*\n|\n(?=\s*[-*]\s)/).map((part) => part.trim()).find((part) => part && !/^#/.test(part)) || "";
+  const fallback = body.replace(/^[-*]\s+/, "").replace(/^\*\*[^*]+\*\*[:.]?\s*/, "").replace(/\s*\n\s*/g, " ").trim();
+  const summary = field(head, "Summary") || (fallback.length > 280 ? fallback.slice(0, 277).replace(/\s+\S*$/, "") + "…" : fallback);
+  const pr = (field(head, "PR") ? "PR: " + field(head, "PR") : text).match(/PR[^\n#]*?((?:[\w.-]+\/[\w.-]+)?#\d+|https:\/\/github\.com\/[^\s)]+\/pull\/\d+)/)?.[1] || "";
+  return { date, title, summary, pr, internal: field(head, "Audience").toLowerCase() === "internal" };
+}
+function releaseNotes(files, from, to) {
+  const inRange = (date) => date && date >= from && date <= to;
+  const link = (file) => file.url ? ` ([source](${file.url}))` : "";
+  const repos = new Map();
+  const entry = (repo) => repos.get(repo) || repos.set(repo, { changes: [], closed: [], internal: 0 }).get(repo);
+  for (const file of files) {
+    const change = changeEntry(file.path, file.text);
+    if (change) {
+      if (!inRange(change.date)) continue;
+      if (change.internal) { entry(file.repo).internal++; continue; }
+      entry(file.repo).changes.push({ date: change.date, line: `- **${change.title}**${change.pr ? ` · ${change.pr}` : ""}${change.summary ? ` — ${change.summary}` : ""}${link(file)}` });
+      continue;
+    }
+    if (!/^docs\/board\/MDB-\d+/i.test(file.path)) continue;
+    const d = parseDoc(file.path, file.text);
+    if (d?.format && normalizeStatus(d.status) === "done" && inRange(d.updated)) {
+      entry(file.repo).closed.push({ date: d.updated, line: `- **${d.title}**${d.resolvedBy ? ` · ${d.resolvedBy}` : ""}${d.note ? ` — ${d.note}` : ""}${link(file)}` });
+    }
+  }
+  const byDate = (a, b) => b.date.localeCompare(a.date);
+  const sections = [...repos].filter(([, r]) => r.changes.length || r.closed.length).sort(([a], [b]) => a.localeCompare(b)).map(([repo, { changes, closed, internal }]) => [`## ${repo}`,
+    changes.length ? `### Changes\n${changes.sort(byDate).map((c) => c.line).join("\n")}` : "",
+    closed.length ? `### Closed work items\n${closed.sort(byDate).map((c) => c.line).join("\n")}` : "",
+    internal ? `*${internal} internal change${internal === 1 ? "" : "s"} not listed.*` : ""].filter(Boolean).join("\n\n"));
+  return `# Release notes · ${from} → ${to}\n\n${sections.length ? sections.join("\n\n") : "Nothing shipped in this period: no customer-facing change entries in docs/changes/ or work items closed between these dates."}\n`;
+}
+if (typeof module !== "undefined") module.exports = { parseDoc, bucket, openPriority, openItems, field, statusLabel, releaseNotes, changeEntry };
 
 // ---------- GitHub (through the local process) ----------
 const state = { docs: [], files: [], prs: [], lastSync: 0, error: "", view: "all", tab: "board", demo: false, demoServer: false, configuring: false, syncing: false, localAvailable: false, settings: null, csrf: "", formatIssues: [], prWarnings: [] };
@@ -479,6 +534,7 @@ function render() {
   $("workspace").hidden = state.tab !== "board"; $("boardFooter").hidden = state.tab !== "board";
   $("board").hidden = state.tab !== "board"; $("views").hidden = false;
   $("documents").hidden = state.tab !== "documents"; $("refresh").hidden = state.demo;
+  $("release").hidden = state.tab !== "release"; $("releaseTab").setAttribute("aria-selected", String(state.tab === "release"));
   $("boardTab").setAttribute("aria-selected", String(state.tab === "board"));
   $("documentsTab").setAttribute("aria-selected", String(state.tab === "documents"));
   $("documentCount").textContent = state.files.length;
@@ -522,6 +578,7 @@ function render() {
   });
   if (state.open) markRelated(state.open);
   if (state.tab === "documents") renderDocuments();
+  if (state.tab === "release") renderRelease();
 }
 
 const AV_COLORS = ["#6366f1", "#0ea5e9", "#14b8a6", "#f59e0b", "#ec4899", "#8b5cf6", "#22c55e", "#ef4444"];
@@ -622,6 +679,18 @@ function fileTitle(file) { return (file.text.match(/^#\s+(.+)$/m) || [, file.pat
 function switchTab(tab) { state.tab = tab; closePanel(); render(); }
 $("boardTab").onclick = () => switchTab("board");
 $("documentsTab").onclick = () => switchTab("documents");
+$("releaseTab").onclick = () => switchTab("release");
+{ const day = (offset) => new Date(Date.now() - offset * 86_400_000).toISOString().slice(0, 10); $("relFrom").value = day(7); $("relTo").value = day(0); }
+function releaseMarkdown() { return releaseNotes(state.files.filter((file) => !$("relRepo").value || file.repo === $("relRepo").value), $("relFrom").value, $("relTo").value); }
+function renderRelease() {
+  fillSelect($("relRepo"), state.files.map((file) => file.repo));
+  $("relBody").innerHTML = MDBoardMarkdown.renderMarkdown(releaseMarkdown());
+}
+["relFrom", "relTo", "relRepo"].forEach((id) => $(id).addEventListener("input", renderRelease));
+$("relCopy").onclick = async () => {
+  try { await navigator.clipboard.writeText(releaseMarkdown()); $("relMsg").textContent = "Copied."; }
+  catch { $("relMsg").textContent = "Copy failed. Select the text instead."; }
+};
 $("refresh").onclick = async () => {
   $("refresh").disabled = true;
   try { await sync(true); } finally { $("refresh").disabled = false; }
@@ -670,14 +739,15 @@ function renderDocuments() {
 $("views").addEventListener("keydown", (event) => {
   if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
   event.preventDefault();
-  const next = event.key === "Home" ? "board" : event.key === "End" ? "documents" : state.tab === "board" ? "documents" : "board";
-  switchTab(next); $(next === "board" ? "boardTab" : "documentsTab").focus();
+  const tabs = ["board", "documents", "release"], at = tabs.indexOf(state.tab);
+  const next = event.key === "Home" ? tabs[0] : event.key === "End" ? tabs[2] : tabs[(at + (event.key === "ArrowRight" ? 1 : 2)) % 3];
+  switchTab(next); $(next === "board" ? "boardTab" : next + "Tab").focus();
 });
 
 // ---------- setup ----------
 function showSetup() {
   closePanel(); state.configuring = true;
-  ["workspace", "boardFooter", "board", "documents", "views", "refresh"].forEach((id) => $(id).hidden = true);
+  ["workspace", "boardFooter", "board", "documents", "release", "views", "refresh"].forEach((id) => $(id).hidden = true);
   $("setup").hidden = false; $("cancelSetup").hidden = !state.files.length && !state.demo;
   $("localHint").hidden = state.localAvailable;
   $("loadRepos").disabled = !state.localAvailable; $("save").disabled = !state.localAvailable;

@@ -10,6 +10,8 @@ Read the [v1 contract](references/format.md) before creating or updating items. 
 ## Choose the requested workflow
 
 - Create a work item: run `node .agents/skills/md-board-onboarding/scripts/new.mjs "Title" --priority medium` (also `--owner`, `--scope`, `--task`, `--related`, `--evidence`). It takes the next free ID from the working tree and every fetched branch (`git fetch` first), writes a valid card and refuses invalid input. Then fill Context, Tasks and Evidence with real sources. `--next-id` only prints the ID.
+- Record a change: when a change reaches the default branch (or in the PR that delivers it), add `docs/changes/YYYY-MM-DD-short-description.md` as defined in the contract's "Change entries" section. Write Summary for a reader outside the team and mark dependency, CI, refactor, and documentation-only changes `Audience: internal`. Only when the repository keeps a change log or its owners ask for one.
+- Draft release notes: copy the draft from Hypatia's Release notes tab (or read the period's change entries and closed items yourself) and follow `assets/release-notes.md`. Do not publish without the user's review.
 - Onboard a repository: follow the adoption steps below; `assets/onboard.md` is a portable invocation prompt.
 - Maintain knowledge after changes: update affected guides, decisions, indexes, references, and tracking using the maintenance mode; see `assets/maintain.md`.
 - Organize documentation: read [organization.md](references/organization.md) for structure and link migrations; `assets/organize.md` scopes the task to documentation.

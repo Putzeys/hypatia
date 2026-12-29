@@ -20,6 +20,7 @@ Named after **Hypatia of Alexandria**, a philosopher, mathematician, and teacher
 
 - **Board:** follow outcomes, open tasks, owners, priorities, blockers, and related PRs.
 - **Documents:** browse a knowledge base by repository and folder, search its content, follow references, and read the source behind a card.
+- **Release notes:** draft what shipped in a period from change entries in `docs/changes/` and the work items closed in it, ready for an agent to rewrite for customers.
 - **Agent workflows:** onboard a repository, maintain evidence-backed Markdown, and organize documentation while preserving the repository's conventions.
 - **One contract across repositories:** agents share the MD Board v1 format; human content follows each repository's language.
 - **Your account, your API, your files:** the agent authenticates with its provider. Hypatia does not require a hosted Hypatia account or hold your model-provider credentials.
