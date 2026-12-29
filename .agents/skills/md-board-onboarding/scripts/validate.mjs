@@ -92,11 +92,8 @@ export const audiences = ['customer', 'internal'];
 export const changeTypes = ['new', 'improved', 'fixed'];
 const https = (value) => /^https:\/\/[^\s"'<>`]+$/.test(value);
 export function validateChange(path, text) {
-  const errors = [], date = basename(path).match(/^(\d{4}-\d{2}-\d{2})-[a-z0-9]+(?:-[a-z0-9]+)*\.md$/)?.[1];
-  if (!date) return { errors: ['expected filename: YYYY-MM-DD-short-description.md'] };
-  if (Number.isNaN(Date.parse(date)) || new Date(date).toISOString().slice(0, 10) !== date) errors.push('filename must start with a real YYYY-MM-DD date');
+  const errors = [], date = basename(path).match(/^(\d{4}-\d{2}-\d{2})-/)?.[1];
   const lines = withoutCode(text).split('\n');
-  if (!/^# \S/.test(lines[0] || '')) errors.push('title must be # Description on the first line');
   const end = lines.findIndex((line) => /^##\s/.test(line)), data = {};
   for (const line of lines.slice(1, Math.min(end < 0 ? lines.length : end, 20))) {
     const match = line.match(/^(MD Board|Summary|PR|Audience|Type|Highlight|Emoji|Image|Action):[ \t]*(.*)$/);
@@ -104,7 +101,11 @@ export function validateChange(path, text) {
     if (Object.hasOwn(data, match[1])) errors.push(`duplicate field: ${match[1]}`);
     data[match[1]] = match[2].trim();
   }
+  // Legacy entries (no `MD Board: 1`) keep whatever filename and layout they had.
   if (data['MD Board'] !== '1') return { date, data, errors: [], legacy: true };
+  if (!/^\d{4}-\d{2}-\d{2}-[a-z0-9]+(?:-[a-z0-9]+)*\.md$/.test(basename(path))) errors.push('expected filename: YYYY-MM-DD-short-description.md');
+  else if (Number.isNaN(Date.parse(date)) || new Date(date).toISOString().slice(0, 10) !== date) errors.push('filename must start with a real YYYY-MM-DD date');
+  if (!/^# \S/.test(lines[0] || '')) errors.push('title must be # Description on the first line');
   if ('Summary' in data && !data.Summary) errors.push('Summary cannot be empty');
   if ('Audience' in data && !audiences.includes(data.Audience)) errors.push('Audience must be customer or internal');
   if ('Type' in data && !changeTypes.includes(data.Type)) errors.push('Type must be new, improved, or fixed');
