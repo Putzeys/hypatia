@@ -6,6 +6,7 @@
 //   hypatia validate           validate docs/board/ against MD Board v1
 //   hypatia release-notes --from YYYY-MM-DD --to YYYY-MM-DD [--format markdown|html|llms] [--repo owner/name]
 //                              release notes from this checkout's docs/ (no GitHub connection needed)
+//   hypatia release-notes init editable brand and theme template in docs/changes/README.md
 import { cpSync, existsSync, mkdirSync, writeFileSync, readFileSync, readdirSync, lstatSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { basename, dirname, join, relative, resolve, sep } from 'node:path';
@@ -51,14 +52,25 @@ function markdownFiles(directory, root, out = []) {
   }
   return out;
 }
+function repoName(root) {
+  try { return execFileSync('git', ['-C', root, 'remote', 'get-url', 'origin'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim().match(/[:/]([^/:]+\/[^/]+?)(?:\.git)?$/)?.[1]; } catch { return undefined; }
+}
+// Never overwrites: creates the file, or appends only the css block to a README that has none.
+export function initReleaseTheme(root, { name } = {}) {
+  root = resolve(root);
+  const path = join(root, 'docs/changes/README.md'), template = workspaceFunctions().releaseTemplate(name || repoName(root)?.split('/')[1] || basename(root));
+  if (!existsSync(path)) { mkdirSync(dirname(path), { recursive: true }); writeFileSync(path, template); return { path, action: 'created' }; }
+  const current = readFileSync(path, 'utf8');
+  if (/^```css\s*$/m.test(current)) throw new Error(`${path} already has a css block; edit it there.`);
+  writeFileSync(path, current.replace(/\s*$/, '\n\n') + template.slice(template.indexOf('```css')));
+  return { path, action: 'appended the css block to' };
+}
 export function releaseNotesFromDisk(root, { from, to, format = 'markdown', repo } = {}) {
   const date = (value) => /^\d{4}-\d{2}-\d{2}$/.test(value || '') && new Date(value).toISOString().slice(0, 10) === value;
   if (!date(from) || !date(to)) throw new Error('Use --from YYYY-MM-DD --to YYYY-MM-DD.');
   if (!['markdown', 'html', 'llms'].includes(format)) throw new Error('--format must be markdown, html, or llms.');
   root = resolve(root);
-  if (!repo) {
-    try { repo = execFileSync('git', ['-C', root, 'remote', 'get-url', 'origin'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim().match(/[:/]([^/:]+\/[^/]+?)(?:\.git)?$/)?.[1]; } catch {}
-  }
+  repo ||= repoName(root);
   const files = markdownFiles(join(root, 'docs'), root).map((file) => ({ ...file, repo: repo || basename(root) }));
   const { releaseNotes, releasePage, releaseLlms } = workspaceFunctions();
   return (format === 'html' ? releasePage : format === 'llms' ? releaseLlms : releaseNotes)(files, from, to);
@@ -76,10 +88,12 @@ if (import.meta.url === `file://${process.argv[1]}` || process.argv[1]?.endsWith
     } else if (command === 'validate') {
       const errors = validateRepo(root); errors.forEach((e) => console.error(e));
       if (errors.length) process.exitCode = 1; else console.log('MD Board v1: valid');
+    } else if (command === 'release-notes' && options.title === 'init') {
+      const { path, action } = initReleaseTheme(root, options); console.log(`${action[0].toUpperCase() + action.slice(1)} ${path}. Edit the fields and the css block there.`);
     } else if (command === 'release-notes') {
       process.stdout.write(releaseNotesFromDisk(root, options));
     } else {
-      console.log('Usage: hypatia <new "Title" | next-id | install | validate | release-notes --from YYYY-MM-DD --to YYYY-MM-DD [--format html|llms]> [options]');
+      console.log('Usage: hypatia <new "Title" | next-id | install | validate | release-notes [init] --from YYYY-MM-DD --to YYYY-MM-DD [--format html|llms]> [options]');
       if (command) process.exitCode = 1;
     }
   } catch (error) { console.error(error.message); process.exitCode = 1; }

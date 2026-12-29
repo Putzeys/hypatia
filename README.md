@@ -78,6 +78,7 @@ npx github:Putzeys/hypatia install                       # copy the skill (+ Cla
 npx github:Putzeys/hypatia new "Fix duplicate sign-up" --priority high --owner ana
 npx github:Putzeys/hypatia next-id                       # only print the next free ID
 npx github:Putzeys/hypatia validate                      # check docs/board/ against MD Board v1
+npx github:Putzeys/hypatia release-notes init           # editable brand and theme in docs/changes/README.md
 npx github:Putzeys/hypatia release-notes --from 2026-12-01 --to 2026-12-31 --format html > release-notes.html   # or --format llms > llms.txt
 ```
 

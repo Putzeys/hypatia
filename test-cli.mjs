@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { nextId, createCard, slug } from './.agents/skills/md-board-onboarding/scripts/new.mjs';
 import { validateRepo } from './.agents/skills/md-board-onboarding/scripts/validate.mjs';
-import { install, releaseNotesFromDisk } from './bin/hypatia.mjs';
+import { install, releaseNotesFromDisk, initReleaseTheme } from './bin/hypatia.mjs';
 
 const git = (dir, ...args) => execFileSync('git', ['-C', dir, ...args], { stdio: 'ignore', env: { ...process.env, GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@t', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@t' } });
 function repo() {
@@ -71,5 +71,24 @@ test('release-notes reads the local checkout and matches the web view', () => {
   assert.match(releaseNotesFromDisk(dir, { from: '2026-12-21', to: '2026-12-28', format: 'llms' }), /^# Local Product: what changed from 2026-12-21 to 2026-12-28\n\n> /);
   assert.throws(() => releaseNotesFromDisk(dir, { from: '2026-12-21' }), /--from YYYY-MM-DD --to YYYY-MM-DD/);
   assert.throws(() => releaseNotesFromDisk(dir, { from: '2026-12-21', to: '2026-12-28', format: 'pdf' }), /markdown, html, or llms/);
+  rmSync(dir, { recursive: true, force: true });
+});
+
+test('release-notes init writes an editable template, never overwrites, and the page uses it', () => {
+  const dir = repo(), path = join(dir, 'docs/changes/README.md');
+  assert.deepEqual(initReleaseTheme(dir, { name: 'Acme' }), { path, action: 'created' });
+  const text = readFileSync(path, 'utf8');
+  assert.match(text, /^# Release notes\nName: Acme\nLogo:\nPrimary color: #6a0572\n/);
+  assert.match(text, /```css\n:root \{\n  --bg: #f7f4f1; \/\* page background \*\/\n[\s\S]*  --heading-font: var\(--font\); \/\* title font \*\/\n\}\n\/\* \.top \{ \} header/);
+  assert.throws(() => initReleaseTheme(dir), /already has a css block/);
+  // An existing README without a theme keeps its content and only gains the css block.
+  writeFileSync(path, '# Registro\nName: Minha marca\n\nTexto do time.\n');
+  initReleaseTheme(dir);
+  assert.match(readFileSync(path, 'utf8'), /^# Registro\nName: Minha marca\n\nTexto do time\.\n\n```css\n:root \{/);
+  writeFileSync(path, readFileSync(path, 'utf8').replace('--radius: 20px', '--radius: 3px'));
+  writeFileSync(join(dir, 'docs/changes/2026-12-22-boards.md'), '# Shared boards\nMD Board: 1\nType: new\n');
+  const page = releaseNotesFromDisk(dir, { from: '2026-12-21', to: '2026-12-28', format: 'html' });
+  assert.match(page, /<h1>Minha marca<\/h1>/);
+  assert.match(page, /--radius: 3px;/);
   rmSync(dir, { recursive: true, force: true });
 });

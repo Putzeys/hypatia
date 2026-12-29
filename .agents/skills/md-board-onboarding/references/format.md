@@ -149,7 +149,7 @@ Release notes group entries into **launches**, one per date, newest first. Insid
 
 An optional `docs/changes/README.md` brands the published page with metadata at its top: `Name`, `Logo` (https URL), `Primary color` and `Accent color` (hex), `Bug report` (https URL for the "Found a bug?" button), and `Releases` (https URL for "See all releases"). Missing or invalid values fall back to the repository name and default colors.
 
-The same README can restyle the page with its first fenced `css` block, applied after the default styles. Most themes only need the variables; the class names below are a stable part of the contract:
+The same README can restyle the page with its first fenced `css` block, applied after the default styles. Generate it instead of writing it: `npx github:Putzeys/hypatia release-notes init` creates the README with every field and every variable at its default, plus the selectors as comments, ready to edit. It never overwrites: an existing README without a theme only gains the css block. Most themes only need the variables; the class names below are a stable part of the contract:
 
 ```css
 :root {
