@@ -79,4 +79,7 @@ test('change entries are validated only when they opt in to the contract', () =>
     'Type must be new, improved, or fixed', 'Highlight must be yes or no', 'Emoji must be a single emoji', 'Image must be an https URL', 'Action must be: Label | https://url',
     'PR must use #123, owner/repo#123, or a GitHub pull-request URL, separated by commas']);
   assert.deepEqual(validateChange('2026-02-30-x.md', '# X\nMD Board: 1\n').errors, ['filename must start with a real YYYY-MM-DD date']);
+  // Legacy entries keep their filenames (dots, capitals) and layout; opted-in entries follow the slug rule.
+  assert.deepEqual(validateChange('2026-10-10-tool-v1.0-notes.md', '# 2026-10-10 — Notes\n**PR:** link\n').errors, []);
+  assert.deepEqual(validateChange('2026-10-10-tool-v1.0-notes.md', '# Notes\nMD Board: 1\n').errors, ['expected filename: YYYY-MM-DD-short-description.md']);
 });
