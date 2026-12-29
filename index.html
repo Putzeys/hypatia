@@ -308,11 +308,11 @@
 </section>
 <section id="release" class="doc-main release" hidden aria-label="Release notes">
   <span class="eyebrow">What shipped</span>
-  <p class="none">One launch per date, newest first: highlights, then new, improved, and fixed. Built from change entries (<code>docs/changes/YYYY-MM-DD-*.md</code>, brand in <code>docs/changes/README.md</code>); <code>Audience: internal</code> entries are left out. The Markdown draft adds closed work items, for your agent to rewrite with <code>assets/release-notes.md</code>. LLMs is the same content as <code>llms.txt</code>, for people who would rather ask an AI assistant. Remote images only load in the downloaded page.</p>
+  <p class="none">One launch per date, newest first: highlights, then new, improved, and fixed. Built from change entries (<code>docs/changes/YYYY-MM-DD-*.md</code>, brand in <code>docs/changes/README.md</code>); <code>Audience: internal</code> entries are left out. The Markdown draft adds closed work items, for your agent to rewrite with <code>assets/release-notes.md</code>. LLMs is the same content as <code>llms.txt</code>, for people who would rather ask an AI assistant. <b>Copy theme template</b> gives an editable brand and theme for <code>docs/changes/README.md</code> (same as <code>hypatia release-notes init</code>). Remote images only load in the downloaded page.</p>
   <div class="row"><label>From <input type="date" id="relFrom" class="ctl"></label><label>To <input type="date" id="relTo" class="ctl"></label>
     <select id="relRepo" class="ctl" aria-label="Release notes repository"><option value="">All repositories</option></select>
     <span class="seg" role="group" aria-label="Release notes format"><button id="relPageBtn" class="btn" aria-pressed="true">Page</button><button id="relMdBtn" class="btn" aria-pressed="false">Markdown</button><button id="relLlmBtn" class="btn" aria-pressed="false">LLMs</button></span>
-    <button id="relCopy" class="btn">Copy for LLMs</button><button id="relDownload" class="btn primary">Download HTML</button><span id="relMsg" role="status" class="none"></span></div>
+    <button id="relCopy" class="btn">Copy for LLMs</button><button id="relDownload" class="btn primary">Download HTML</button><button id="relTheme" class="btn" title="Brand and theme template for docs/changes/README.md">Copy theme template</button><span id="relMsg" role="status" class="none"></span></div>
   <iframe id="relFrame" title="Release notes page preview" sandbox="allow-popups allow-popups-to-escape-sandbox"></iframe>
   <div id="relBody" class="markdown-body" hidden></div>
 </section>
@@ -845,6 +845,13 @@ function renderRelease() {
 $("relCopy").onclick = async () => {
   try { await navigator.clipboard.writeText(RELEASE_VIEWS[releaseView].text()); $("relMsg").textContent = "Copied."; }
   catch { $("relMsg").textContent = "Copy failed. Use the Markdown or LLMs view and select the text."; }
+};
+// The template the CLI's `release-notes init` writes, named after the selected (or first) repository's brand.
+$("relTheme").onclick = async () => {
+  const repo = $("relRepo").value || state.files.find((file) => file.path.startsWith("docs/changes/"))?.repo || state.files[0]?.repo || "";
+  const brand = releaseBrand(state.files, repo), name = brand.name === repo ? repo.split("/").pop() : brand.name;
+  try { await navigator.clipboard.writeText(releaseTemplate(name || "Your product")); $("relMsg").textContent = `Copied. Paste it into ${repo ? repo + "/" : ""}docs/changes/README.md and edit it.`; }
+  catch { $("relMsg").textContent = "Copy failed. Run: npx github:Putzeys/hypatia release-notes init"; }
 };
 $("relDownload").onclick = () => {
   const [content, type, ext] = RELEASE_VIEWS[releaseView].file(), a = document.createElement("a");
