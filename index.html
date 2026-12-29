@@ -454,7 +454,9 @@ function releaseBrand(files, repo) {
   const head = file ? stripCode(file.text).split("\n").slice(0, 20).join("\n") : "";
   const color = (value, fallback) => /^#[0-9a-f]{3}(?:[0-9a-f]{3})?$/i.test(value) ? value : fallback;
   return { name: field(head, "Name") || repo, logo: httpsUrl(field(head, "Logo")), primary: color(field(head, "Primary color"), "#6a0572"),
-    accent: color(field(head, "Accent color"), "#ff5c77"), bugReport: httpsUrl(field(head, "Bug report")), releases: httpsUrl(field(head, "Releases")) };
+    accent: color(field(head, "Accent color"), "#ff5c77"), bugReport: httpsUrl(field(head, "Bug report")), releases: httpsUrl(field(head, "Releases")),
+    // Theme: the first ```css block, applied over the default page CSS. "<" is escaped so it cannot close the <style> tag.
+    css: (file?.text.replace(/\r\n/g, "\n").match(/^```css\n([\s\S]*?)^```\s*$/m)?.[1] || "").slice(0, 20_000).replace(/</g, "\\3C ") };
 }
 function releaseData(files, from, to) {
   const inRange = (date) => date && date >= from && date <= to, repos = new Map();
@@ -508,7 +510,10 @@ function releasePage(files, from, to) {
   const day = (date) => new Date(date + "T00:00:00Z").toLocaleDateString("en", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
   const link = (url, label, cls = "btn") => `<a class="${cls}" href="${e(url)}" target="_blank" rel="noopener">${e(label)}</a>`;
   const card = (c, cls) => `<article class="${cls}">${c.image ? `<img src="${e(c.image)}" alt="">` : ""}<h4>${c.emoji ? `<span class="emoji">${e(c.emoji)}</span> ` : ""}${plain(c.title)}</h4>${c.summary ? `<p>${plain(c.summary)}</p>` : ""}${c.action || c.pr ? `<div class="meta">${c.action ? link(c.action.url, c.action.label) : ""}${c.pr ? `<span class="pr">${e(c.pr)}</span>` : ""}</div>` : ""}</article>`;
-  const repos = releaseData(files, from, to).filter((r) => r.launches.length).map((r, index) => {
+  const data = releaseData(files, from, to).filter((r) => r.launches.length);
+  // With several repositories on one page their themes all apply; filter by repository for a faithful theme.
+  const themes = [...new Set(data.map((r) => r.brand.css).filter(Boolean))];
+  const repos = data.map((r, index) => {
     const b = r.brand, anchor = (date) => `r${index}-${date}`;
     const launches = r.launches.map((l) => {
       const of = (type) => l.changes.filter((c) => !c.highlight && c.type === type);
@@ -530,32 +535,34 @@ ${b.bugReport ? `<section class="report"><h3>🐛 Found a bug?</h3><p>Help us sq
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>What's new</title><link rel="alternate" type="text/markdown" href="llms.txt" title="Release notes for AI assistants">
 <style>
-*{box-sizing:border-box}body{margin:0;font:16px/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#1d1b22;background:#f7f4f1}
+:root{--bg:#f7f4f1;--ink:#1d1b22;--muted:#55505e;--card:#fff;--line:#e7e1dc;--radius:20px;--font:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;--heading-font:var(--font)}
+*{box-sizing:border-box}body{margin:0;font:16px/1.6 var(--font);color:var(--ink);background:var(--bg)}
+h1,h2,h3,h4{font-family:var(--heading-font)}
 .brand{max-width:860px;margin:0 auto;padding:32px 20px 0}
-.top{display:flex;align-items:center;gap:16px;padding:28px;border-radius:24px;color:#fff;background:linear-gradient(135deg,var(--primary),var(--accent))}
+.top{display:flex;align-items:center;gap:16px;padding:28px;border-radius:calc(var(--radius) + 4px);color:#fff;background:linear-gradient(135deg,var(--primary),var(--accent))}
 .top h1{margin:0;font-size:clamp(28px,5vw,44px);letter-spacing:-.03em;line-height:1.1}.top p{margin:4px 0 0;opacity:.85}
-.logo{width:56px;height:56px;border-radius:14px;object-fit:cover;background:#fff}
+.logo{width:56px;height:56px;border-radius:calc(var(--radius) * .7);object-fit:cover;background:#fff}
 .launch{margin:40px 0}.launch h2{margin:0 0 16px;font-size:14px;text-transform:uppercase;letter-spacing:.08em;color:var(--primary)}
 .date{padding:4px 12px;border-radius:99px;background:color-mix(in srgb,var(--primary) 12%,transparent)}
 h3{margin:28px 0 12px;font-size:20px;letter-spacing:-.01em}
-.hero,.item{background:#fff;border-radius:20px;padding:24px;box-shadow:0 1px 2px rgba(0,0,0,.05),0 8px 24px rgba(0,0,0,.05)}
+.hero,.item{background:var(--card);border-radius:var(--radius);padding:24px;box-shadow:0 1px 2px rgba(0,0,0,.05),0 8px 24px rgba(0,0,0,.05)}
 .hero{border:2px solid var(--accent);padding:32px}.hero h4{font-size:clamp(24px,4vw,34px);line-height:1.15;letter-spacing:-.02em;margin:0 0 10px}
-.item h4{margin:0 0 6px;font-size:18px}.hero p,.item p{margin:0;color:#55505e}
-.hero img,.item img{display:block;width:100%;border-radius:14px;margin:0 0 18px}
+.item h4{margin:0 0 6px;font-size:18px}.hero p,.item p{margin:0;color:var(--muted)}
+.hero img,.item img{display:block;width:100%;border-radius:calc(var(--radius) * .7);margin:0 0 18px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
-.meta{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px}.pr{font-size:13px;color:#8a8494}
+.meta{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px}.pr{font-size:13px;color:var(--muted);opacity:.8}
 .btn{display:inline-block;padding:10px 18px;border-radius:99px;background:var(--accent);color:#fff;text-decoration:none;font-weight:600}
 .btn:hover{filter:brightness(.95)}
-.fixes{list-style:none;margin:0;padding:0;display:grid;gap:10px}.fixes li{display:flex;gap:12px;background:#fff;border-radius:14px;padding:14px 16px}
-.fixes .emoji{font-size:20px}.fixes div{color:#55505e}.fixes strong{color:#1d1b22}
-.nobugs{margin:0;padding:14px 16px;border-radius:14px;background:#fff;color:#55505e}
-.report{margin:40px 0;padding:24px;border-radius:20px;background:#fff;border:1px dashed var(--primary)}.report h3{margin-top:0}
-footer{margin:40px 0 32px;padding:28px;border-radius:24px;color:#fff;background:var(--primary)}footer h3{margin:0 0 14px}
+.fixes{list-style:none;margin:0;padding:0;display:grid;gap:10px}.fixes li{display:flex;gap:12px;background:var(--card);border-radius:calc(var(--radius) * .7);padding:14px 16px}
+.fixes .emoji{font-size:20px}.fixes div{color:var(--muted)}.fixes strong{color:var(--ink)}
+.nobugs{margin:0;padding:14px 16px;border-radius:calc(var(--radius) * .7);background:var(--card);color:var(--muted)}
+.report{margin:40px 0;padding:24px;border-radius:var(--radius);background:var(--card);border:1px dashed var(--primary)}.report h3{margin-top:0}
+footer{margin:40px 0 32px;padding:28px;border-radius:calc(var(--radius) + 4px);color:#fff;background:var(--primary)}footer h3{margin:0 0 14px}
 .releases{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}.release{padding:6px 12px;border-radius:99px;border:1px solid rgba(255,255,255,.5);color:#fff;text-decoration:none;font-size:14px}
-.empty{max-width:860px;margin:80px auto;text-align:center;color:#55505e}
-.llm{max-width:860px;margin:0 auto 40px;padding:0 20px}.llm>div{padding:24px;border-radius:20px;background:#fff;border:1px solid #e7e1dc}.llm h3{margin:0 0 6px}.llm p{margin:0 0 12px;color:#55505e}
-.llm summary{cursor:pointer;font-weight:600}.llm pre{margin:12px 0 0;padding:16px;border-radius:12px;background:#f7f4f1;white-space:pre-wrap;font:13px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;color:#1d1b22}
-</style></head><body>
+.empty{max-width:860px;margin:80px auto;text-align:center;color:var(--muted)}
+.llm{max-width:860px;margin:0 auto 40px;padding:0 20px}.llm>div{padding:24px;border-radius:var(--radius);background:var(--card);border:1px solid var(--line)}.llm h3{margin:0 0 6px}.llm p{margin:0 0 12px;color:var(--muted)}
+.llm summary{cursor:pointer;font-weight:600}.llm pre{margin:12px 0 0;padding:16px;border-radius:12px;background:var(--bg);white-space:pre-wrap;font:13px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ink)}
+</style>${themes.length ? `<style>\n${themes.join("\n")}\n</style>` : ""}</head><body>
 ${repos.length ? repos.join("\n") : `<p class="empty">Nothing shipped in this period.</p>`}
 ${repos.length ? `<section class="llm"><div><h3>🤖 Prefer not to read?</h3><p>Paste this into your AI assistant and ask what changed for you. It is also published as <code>llms.txt</code> next to this page.</p><details><summary>Text for AI assistants</summary><pre>${e(releaseLlms(files, from, to))}</pre></details></div></section>` : ""}
 </body></html>

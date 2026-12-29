@@ -147,7 +147,30 @@ Watch invitation errors for a day.
 
 Release notes group entries into **launches**, one per date, newest first. Inside a launch the order is: highlights, New, Improved, then Fixed; a launch without fixes says so.
 
-An optional `docs/changes/README.md` brands the published page with metadata at its top: `Name`, `Logo` (https URL), `Primary color` and `Accent color` (hex), `Bug report` (https URL for the "Found a bug?" button), and `Releases` (https URL for "See all releases"). Missing or invalid values fall back to the repository name and default colors. The page lists change entries only; closed work items stay in the Markdown draft for the agent.
+An optional `docs/changes/README.md` brands the published page with metadata at its top: `Name`, `Logo` (https URL), `Primary color` and `Accent color` (hex), `Bug report` (https URL for the "Found a bug?" button), and `Releases` (https URL for "See all releases"). Missing or invalid values fall back to the repository name and default colors.
+
+The same README can restyle the page with its first fenced `css` block, applied after the default styles. Most themes only need the variables; the class names below are a stable part of the contract:
+
+```css
+:root {
+  --bg: #0f1115; --ink: #f4f4f5; --muted: #a1a1aa; --card: #181b21; --line: #2a2e37;
+  --radius: 8px; --font: "Inter", system-ui, sans-serif; --heading-font: Georgia, serif;
+}
+.hero h4 { text-transform: uppercase; }
+.launch h2 { color: var(--accent); } /* dates use --primary by default; on a dark background pick a light color */
+```
+
+| Selector | Element |
+| --- | --- |
+| `.brand`, `.top`, `.logo` | One repository's page, its header, and logo (`--primary` and `--accent` come from the metadata) |
+| `.launch`, `.date` | One launch and its date label |
+| `.hero`, `.grid`, `.item` | Highlight card, New/Improved grid, and their cards |
+| `.fixes`, `.nobugs` | Fixed list and the "No bugs this time" message |
+| `.btn`, `.meta`, `.pr` | Call-to-action button, the row that holds it, and the PR reference |
+| `.report`, `footer`, `.releases`, `.release` | "Found a bug?" block, Recent releases footer, and its links |
+| `.llm` | "Prefer not to read?" block with the text for AI assistants |
+
+The block is limited to 20,000 characters and cannot leave the page's `<style>` element. It is plain CSS: it can restyle the page but not run code. Remote fonts or images it references load only in the downloaded page, not in the workspace preview. The page lists change entries only; closed work items stay in the Markdown draft for the agent.
 
 The same customer-facing content is also produced for AI assistants, following the `llms.txt` convention: a title, a short blockquote, and one plain Markdown section per launch, without emoji, HTML, or PR numbers. Publish it as `llms.txt` next to the page; the page links to it with `<link rel="alternate">` and shows it in a "Prefer not to read?" block for people who would rather ask their assistant.
 

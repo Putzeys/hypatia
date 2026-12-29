@@ -63,6 +63,14 @@ test('LLM version: llms.txt shape, customer changes only, no emoji, HTML or PR n
   assert.match(page, /Prefer not to read\?[\s\S]*<pre># o\/api, Acme: what changed[\s\S]*Shared boards &lt;b&gt;/);
   assert.match(releaseLlms(files, '2027-01-01', '2027-01-07'), /Nothing shipped in this period\./);
 });
+test('theme: variables and a css block from docs/changes/README.md, unable to leave the style tag', () => {
+  const themed = files.map((f) => f.path === 'docs/changes/README.md' ? { ...f, text: f.text + '\n```css\n:root { --radius: 0; --font: Georgia, serif }\n.hero h4 { text-transform: uppercase }\n</style><script>alert(1)</script>\n```\n' } : f);
+  const page = releasePage(themed, '2026-12-21', '2026-12-28');
+  assert.match(page, /:root\{--bg:#f7f4f1;[^}]*--radius:20px;/);
+  assert.match(page, /<\/style><style>\n:root \{ --radius: 0; --font: Georgia, serif \}\n\.hero h4 \{ text-transform: uppercase \}\n\\3C \/style>\\3C script>alert\(1\)\\3C \/script>\n\n<\/style><\/head>/);
+  assert.doesNotMatch(page, /<script>/);
+  assert.doesNotMatch(releasePage(files, '2026-12-21', '2026-12-28'), /<\/style><style>/);
+});
 test('change entries are validated only when they opt in to the contract', () => {
   assert.deepEqual(validateChange('2026-12-22-boards.md', files[2].text).errors, []);
   assert.deepEqual(validateChange('2026-12-22-legacy.md', 'Notes\nPR: this one\n').errors, []);
