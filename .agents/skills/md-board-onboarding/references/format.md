@@ -121,22 +121,35 @@ A change entry records one change that reached the default branch: what changed,
 | Summary | Optional; one sentence for a reader outside the team | Shown next to the title; otherwise the first paragraph is used |
 | PR | Optional; same syntax as Resolved by | Shown next to the title |
 | Audience | Optional; `customer` (default) or `internal` | `internal` entries are counted, not listed |
+| Type | Optional; `new`, `improved` (default), or `fixed` | Section inside the launch |
+| Highlight | Optional; `yes` or `no` | `yes` opens the launch as a large card |
+| Emoji | Optional; a single emoji | Shown before the title |
+| Image | Optional; https URL | Shown in the card of the published page |
+| Action | Optional; `Label \| https://url` | Call-to-action button |
 
 ```markdown
-# Faster search on large workspaces
+# Shared boards
 MD Board: 1
-Summary: Search answers in under a second on workspaces with thousands of documents.
+Summary: Invite your team to a board and plan together in real time.
 PR: #481
-Audience: customer
+Type: new
+Highlight: yes
+Emoji: 🚀
+Image: https://example.com/shared-boards.png
+Action: Try shared boards | https://example.com/boards
 
 ## What changed
-Search reads a prebuilt index instead of scanning every document.
+Boards can be shared with any member of the workspace.
 
 ## After deploy
-Watch search latency for a day.
+Watch invitation errors for a day.
 ```
 
-Sections after the metadata are free and follow the repository's language. Use `Audience: internal` for dependency bumps, CI, refactors, and documentation-only changes that customers do not notice. The Release notes view is a deterministic draft, not published copy: an agent may rewrite it for customers with `assets/release-notes.md`, and a person reviews it before publishing.
+Release notes group entries into **launches**, one per date, newest first. Inside a launch the order is: highlights, New, Improved, then Fixed; a launch without fixes says so.
+
+An optional `docs/changes/README.md` brands the published page with metadata at its top: `Name`, `Logo` (https URL), `Primary color` and `Accent color` (hex), `Bug report` (https URL for the "Found a bug?" button), and `Releases` (https URL for "See all releases"). Missing or invalid values fall back to the repository name and default colors. The page lists change entries only; closed work items stay in the Markdown draft for the agent.
+
+Sections after the metadata are free and follow the repository's language. Write Summary and the title for customers. Use `Audience: internal` for dependency bumps, CI, refactors, and documentation-only changes that customers do not notice. The Release notes view is a deterministic draft, not published copy: an agent may rewrite it for customers with `assets/release-notes.md`, and a person reviews it before publishing.
 
 Files in `docs/changes/` that do not match the filename, or that lack `MD Board: 1`, are still shown in Documents and read by Release notes on a best-effort basis; the validator ignores them.
 

@@ -89,6 +89,8 @@ export function validateItem(path, text) {
 // Optional change entries: docs/changes/YYYY-MM-DD-short-description.md. Only entries that declare
 // `MD Board: 1` are checked, so change logs written before this part of the contract stay valid.
 export const audiences = ['customer', 'internal'];
+export const changeTypes = ['new', 'improved', 'fixed'];
+const https = (value) => /^https:\/\/[^\s"'<>`]+$/.test(value);
 export function validateChange(path, text) {
   const errors = [], date = basename(path).match(/^(\d{4}-\d{2}-\d{2})-[a-z0-9]+(?:-[a-z0-9]+)*\.md$/)?.[1];
   if (!date) return { errors: ['expected filename: YYYY-MM-DD-short-description.md'] };
@@ -97,7 +99,7 @@ export function validateChange(path, text) {
   if (!/^# \S/.test(lines[0] || '')) errors.push('title must be # Description on the first line');
   const end = lines.findIndex((line) => /^##\s/.test(line)), data = {};
   for (const line of lines.slice(1, Math.min(end < 0 ? lines.length : end, 20))) {
-    const match = line.match(/^(MD Board|Summary|PR|Audience):[ \t]*(.*)$/);
+    const match = line.match(/^(MD Board|Summary|PR|Audience|Type|Highlight|Emoji|Image|Action):[ \t]*(.*)$/);
     if (!match) continue;
     if (Object.hasOwn(data, match[1])) errors.push(`duplicate field: ${match[1]}`);
     data[match[1]] = match[2].trim();
@@ -105,6 +107,11 @@ export function validateChange(path, text) {
   if (data['MD Board'] !== '1') return { date, data, errors: [], legacy: true };
   if ('Summary' in data && !data.Summary) errors.push('Summary cannot be empty');
   if ('Audience' in data && !audiences.includes(data.Audience)) errors.push('Audience must be customer or internal');
+  if ('Type' in data && !changeTypes.includes(data.Type)) errors.push('Type must be new, improved, or fixed');
+  if ('Highlight' in data && !['yes', 'no'].includes(data.Highlight)) errors.push('Highlight must be yes or no');
+  if ('Emoji' in data && (!data.Emoji || [...data.Emoji].length > 4 || /[\w\s]/.test(data.Emoji))) errors.push('Emoji must be a single emoji');
+  if ('Image' in data && !https(data.Image)) errors.push('Image must be an https URL');
+  if ('Action' in data && !(/^(.+?)\s*\|\s*(\S+)$/.test(data.Action) && https(data.Action.match(/\|\s*(\S+)$/)[1]))) errors.push('Action must be: Label | https://url');
   errors.push(...parsePullRequestRefs(data.PR).errors.map((error) => error.replace('Resolved by', 'PR')));
   return { date, data, errors };
 }
