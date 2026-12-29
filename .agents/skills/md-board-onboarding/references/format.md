@@ -149,6 +149,8 @@ Release notes group entries into **launches**, one per date, newest first. Insid
 
 An optional `docs/changes/README.md` brands the published page with metadata at its top: `Name`, `Logo` (https URL), `Primary color` and `Accent color` (hex), `Bug report` (https URL for the "Found a bug?" button), and `Releases` (https URL for "See all releases"). Missing or invalid values fall back to the repository name and default colors. The page lists change entries only; closed work items stay in the Markdown draft for the agent.
 
+The same customer-facing content is also produced for AI assistants, following the `llms.txt` convention: a title, a short blockquote, and one plain Markdown section per launch, without emoji, HTML, or PR numbers. Publish it as `llms.txt` next to the page; the page links to it with `<link rel="alternate">` and shows it in a "Prefer not to read?" block for people who would rather ask their assistant.
+
 Sections after the metadata are free and follow the repository's language. Write Summary and the title for customers. Use `Audience: internal` for dependency bumps, CI, refactors, and documentation-only changes that customers do not notice. The Release notes view is a deterministic draft, not published copy: an agent may rewrite it for customers with `assets/release-notes.md`, and a person reviews it before publishing.
 
 Files in `docs/changes/` that do not match the filename, or that lack `MD Board: 1`, are still shown in Documents and read by Release notes on a best-effort basis; the validator ignores them.

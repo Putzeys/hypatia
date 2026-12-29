@@ -190,6 +190,7 @@
   .release { max-width:1000px; margin:0 auto; width:100%; padding:28px 32px } .release .row { gap:10px; margin:14px 0 }
   .seg { display:inline-flex } .seg .btn { border-radius:0 } .seg .btn:first-child { border-radius:8px 0 0 8px } .seg .btn:last-child { border-radius:0 8px 8px 0; margin-left:-1px }
   .seg .btn[aria-pressed="true"] { background:var(--accent-soft); color:var(--accent); border-color:var(--accent) }
+  #relBody pre code { white-space:pre-wrap; overflow-wrap:anywhere }
   #relFrame { width:100%; height:max(560px, calc(100vh - 300px)); border:1px solid var(--line); border-radius:14px; background:#f7f4f1 }
   .reader-empty { max-width:500px; margin:14vh auto; text-align:center; color:var(--ink2); line-height:1.8 }
   .reader-empty h2 { color:var(--ink); font-size:26px; letter-spacing:-.03em }
@@ -307,11 +308,11 @@
 </section>
 <section id="release" class="doc-main release" hidden aria-label="Release notes">
   <span class="eyebrow">What shipped</span>
-  <p class="none">One launch per date, newest first: highlights, then new, improved, and fixed. Built from change entries (<code>docs/changes/YYYY-MM-DD-*.md</code>, brand in <code>docs/changes/README.md</code>); <code>Audience: internal</code> entries are left out. The Markdown draft adds closed work items, for your agent to rewrite with <code>assets/release-notes.md</code>. Remote images only load in the downloaded page.</p>
+  <p class="none">One launch per date, newest first: highlights, then new, improved, and fixed. Built from change entries (<code>docs/changes/YYYY-MM-DD-*.md</code>, brand in <code>docs/changes/README.md</code>); <code>Audience: internal</code> entries are left out. The Markdown draft adds closed work items, for your agent to rewrite with <code>assets/release-notes.md</code>. LLMs is the same content as <code>llms.txt</code>, for people who would rather ask an AI assistant. Remote images only load in the downloaded page.</p>
   <div class="row"><label>From <input type="date" id="relFrom" class="ctl"></label><label>To <input type="date" id="relTo" class="ctl"></label>
     <select id="relRepo" class="ctl" aria-label="Release notes repository"><option value="">All repositories</option></select>
-    <span class="seg" role="group" aria-label="Release notes format"><button id="relPageBtn" class="btn" aria-pressed="true">Page</button><button id="relMdBtn" class="btn" aria-pressed="false">Markdown</button></span>
-    <button id="relCopy" class="btn">Copy Markdown</button><button id="relDownload" class="btn primary">Download HTML</button><span id="relMsg" role="status" class="none"></span></div>
+    <span class="seg" role="group" aria-label="Release notes format"><button id="relPageBtn" class="btn" aria-pressed="true">Page</button><button id="relMdBtn" class="btn" aria-pressed="false">Markdown</button><button id="relLlmBtn" class="btn" aria-pressed="false">LLMs</button></span>
+    <button id="relCopy" class="btn">Copy for LLMs</button><button id="relDownload" class="btn primary">Download HTML</button><span id="relMsg" role="status" class="none"></span></div>
   <iframe id="relFrame" title="Release notes page preview" sandbox="allow-popups allow-popups-to-escape-sandbox"></iframe>
   <div id="relBody" class="markdown-body" hidden></div>
 </section>
@@ -486,6 +487,20 @@ function releaseNotes(files, from, to) {
     r.internal ? `*${r.internal} internal change${r.internal === 1 ? "" : "s"} not listed.*` : ""].filter(Boolean).join("\n\n"));
   return `# Release notes · ${from} → ${to}\n\n${sections.length ? sections.join("\n\n") : "Nothing shipped in this period: no customer-facing change entries in docs/changes/ or work items closed between these dates."}\n`;
 }
+// The same customer-facing content for AI assistants, following the llms.txt convention: a title, a short
+// blockquote, then plain Markdown sections. No emoji, HTML, or PR numbers; ISO dates; content as written.
+function releaseLlms(files, from, to) {
+  const repos = releaseData(files, from, to).filter((r) => r.launches.length), many = repos.length > 1;
+  const clean = (text) => text.replace(/[`*]/g, "").replace(/\s+/g, " ").trim();
+  const item = (c) => `- ${c.highlight ? "Highlight, " : ""}${c.type}: ${clean(c.title)}${c.summary ? ` — ${clean(c.summary)}` : ""}${c.action ? ` (${clean(c.action.label)}: ${c.action.url})` : ""}`;
+  const sections = repos.map((r) => [many ? `## ${r.brand.name}` : "", ...r.launches.map((l) => `${many ? "###" : "##"} ${l.date}\n${l.changes.map(item).join("\n")}`)].filter(Boolean).join("\n\n"));
+  return `# ${repos.map((r) => r.brand.name).join(", ") || "Release notes"}: what changed from ${from} to ${to}
+
+> Customer-facing release notes for AI assistants. One section per launch date, newest first; inside each, the highlight, then new, improved, and fixed. Internal changes are omitted. Entries are in the product's own language.
+
+${sections.length ? sections.join("\n\n") : "Nothing shipped in this period."}
+`;
+}
 // A self-contained HTML page for customers: change entries only (work items stay in the Markdown draft).
 // Every value is escaped; links and images must be https; colors must be hex.
 function releasePage(files, from, to) {
@@ -513,7 +528,7 @@ ${b.bugReport ? `<section class="report"><h3>🐛 Found a bug?</h3><p>Help us sq
 </div>`;
   });
   return `<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>What's new</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>What's new</title><link rel="alternate" type="text/markdown" href="llms.txt" title="Release notes for AI assistants">
 <style>
 *{box-sizing:border-box}body{margin:0;font:16px/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#1d1b22;background:#f7f4f1}
 .brand{max-width:860px;margin:0 auto;padding:32px 20px 0}
@@ -538,12 +553,15 @@ h3{margin:28px 0 12px;font-size:20px;letter-spacing:-.01em}
 footer{margin:40px 0 32px;padding:28px;border-radius:24px;color:#fff;background:var(--primary)}footer h3{margin:0 0 14px}
 .releases{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}.release{padding:6px 12px;border-radius:99px;border:1px solid rgba(255,255,255,.5);color:#fff;text-decoration:none;font-size:14px}
 .empty{max-width:860px;margin:80px auto;text-align:center;color:#55505e}
+.llm{max-width:860px;margin:0 auto 40px;padding:0 20px}.llm>div{padding:24px;border-radius:20px;background:#fff;border:1px solid #e7e1dc}.llm h3{margin:0 0 6px}.llm p{margin:0 0 12px;color:#55505e}
+.llm summary{cursor:pointer;font-weight:600}.llm pre{margin:12px 0 0;padding:16px;border-radius:12px;background:#f7f4f1;white-space:pre-wrap;font:13px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;color:#1d1b22}
 </style></head><body>
 ${repos.length ? repos.join("\n") : `<p class="empty">Nothing shipped in this period.</p>`}
+${repos.length ? `<section class="llm"><div><h3>🤖 Prefer not to read?</h3><p>Paste this into your AI assistant and ask what changed for you. It is also published as <code>llms.txt</code> next to this page.</p><details><summary>Text for AI assistants</summary><pre>${e(releaseLlms(files, from, to))}</pre></details></div></section>` : ""}
 </body></html>
 `;
 }
-if (typeof module !== "undefined") module.exports = { parseDoc, bucket, openPriority, openItems, field, statusLabel, releaseNotes, releasePage, releaseData, changeEntry };
+if (typeof module !== "undefined") module.exports = { parseDoc, bucket, openPriority, openItems, field, statusLabel, releaseNotes, releasePage, releaseLlms, releaseData, changeEntry };
 
 // ---------- GitHub (through the local process) ----------
 const state = { docs: [], files: [], prs: [], lastSync: 0, error: "", view: "all", tab: "board", demo: false, demoServer: false, configuring: false, syncing: false, localAvailable: false, settings: null, csrf: "", formatIssues: [], prWarnings: [] };
@@ -765,26 +783,33 @@ $("releaseTab").onclick = () => switchTab("release");
 { const day = (offset) => new Date(Date.now() - offset * 86_400_000).toISOString().slice(0, 10); $("relFrom").value = day(7); $("relTo").value = day(0); }
 let releaseView = "page", releaseDemoRange = false;
 function releaseArgs() { return [state.files.filter((file) => !$("relRepo").value || file.repo === $("relRepo").value), $("relFrom").value, $("relTo").value]; }
+// What each view copies and downloads: the page copies its LLM text, since HTML is not useful in a chat.
+const RELEASE_VIEWS = {
+  page: { copy: "Copy for LLMs", text: () => releaseLlms(...releaseArgs()), download: "Download HTML", file: () => [releasePage(...releaseArgs()), "text/html", "html"] },
+  markdown: { copy: "Copy Markdown", text: () => releaseNotes(...releaseArgs()), download: "Download Markdown", file: () => [releaseNotes(...releaseArgs()), "text/markdown", "md"] },
+  llms: { copy: "Copy for LLMs", text: () => releaseLlms(...releaseArgs()), download: "Download llms.txt", file: () => [releaseLlms(...releaseArgs()), "text/plain", "llms.txt"] }
+};
 function renderRelease() {
   // The fictional demo data is dated December 2026; open the demo on that month.
   if ((state.demo || state.demoServer) && !releaseDemoRange) { releaseDemoRange = true; $("relFrom").value = "2026-12-01"; $("relTo").value = "2026-12-31"; }
   fillSelect($("relRepo"), state.files.map((file) => file.repo));
-  $("relPageBtn").setAttribute("aria-pressed", String(releaseView === "page")); $("relMdBtn").setAttribute("aria-pressed", String(releaseView === "markdown"));
-  $("relFrame").hidden = releaseView !== "page"; $("relBody").hidden = releaseView !== "markdown";
+  [["relPageBtn", "page"], ["relMdBtn", "markdown"], ["relLlmBtn", "llms"]].forEach(([id, view]) => $(id).setAttribute("aria-pressed", String(releaseView === view)));
+  $("relCopy").textContent = RELEASE_VIEWS[releaseView].copy; $("relDownload").textContent = RELEASE_VIEWS[releaseView].download; $("relMsg").textContent = "";
+  $("relFrame").hidden = releaseView !== "page"; $("relBody").hidden = releaseView === "page";
   if (releaseView === "page") $("relFrame").srcdoc = releasePage(...releaseArgs());
-  else $("relBody").innerHTML = MDBoardMarkdown.renderMarkdown(releaseNotes(...releaseArgs()));
+  else if (releaseView === "markdown") $("relBody").innerHTML = MDBoardMarkdown.renderMarkdown(releaseNotes(...releaseArgs()));
+  else $("relBody").innerHTML = `<pre><code>${esc(releaseLlms(...releaseArgs()))}</code></pre>`;
 }
 ["relFrom", "relTo", "relRepo"].forEach((id) => $(id).addEventListener("input", renderRelease));
-$("relPageBtn").onclick = () => { releaseView = "page"; renderRelease(); };
-$("relMdBtn").onclick = () => { releaseView = "markdown"; renderRelease(); };
+[["relPageBtn", "page"], ["relMdBtn", "markdown"], ["relLlmBtn", "llms"]].forEach(([id, view]) => { $(id).onclick = () => { releaseView = view; renderRelease(); }; });
 $("relCopy").onclick = async () => {
-  try { await navigator.clipboard.writeText(releaseNotes(...releaseArgs())); $("relMsg").textContent = "Copied."; }
-  catch { $("relMsg").textContent = "Copy failed. Use the Markdown view and select the text."; }
+  try { await navigator.clipboard.writeText(RELEASE_VIEWS[releaseView].text()); $("relMsg").textContent = "Copied."; }
+  catch { $("relMsg").textContent = "Copy failed. Use the Markdown or LLMs view and select the text."; }
 };
 $("relDownload").onclick = () => {
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([releasePage(...releaseArgs())], { type: "text/html" }));
-  a.download = `release-notes-${$("relFrom").value}-${$("relTo").value}.html`; a.click();
+  const [content, type, ext] = RELEASE_VIEWS[releaseView].file(), a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([content], { type }));
+  a.download = ext === "llms.txt" ? "llms.txt" : `release-notes-${$("relFrom").value}-${$("relTo").value}.${ext}`; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 };
 $("refresh").onclick = async () => {

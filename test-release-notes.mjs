@@ -6,7 +6,7 @@ import { validateChange } from './.agents/skills/md-board-onboarding/scripts/val
 const html = readFileSync(new URL('./index.html', import.meta.url), 'utf8');
 const module = { exports: {} };
 new Function('module', 'localStorage', 'document', html.split('<script>')[1].split('// ---------- GitHub')[0])(module, {}, {});
-const { releaseNotes, releasePage } = module.exports;
+const { releaseNotes, releasePage, releaseLlms } = module.exports;
 const card = (id, status, updated) => `# ${id} — Card ${id}\nMD Board: 1\nStatus: ${status}\nOwner: ana\nPriority: low\nUpdated: ${updated}\nStatus note: Shipped to production.\nResolved by: #9\nScope: x\n\n## Tasks\n- [x] Done\n`;
 const change = (title, fields) => `# ${title}\nMD Board: 1\n${fields}\n\n## What changed\nDetails.\n`;
 const files = [
@@ -52,6 +52,16 @@ test('page: brand, hero, sections, no-bugs message, bug report, recent releases;
   assert.match(page, /🚀 Recent releases<\/h3><div class="releases"><a class="release" href="#r1-2026-12-24">December 24, 2026<\/a><a class="release" href="#r1-2026-12-22">/);
   assert.doesNotMatch(page, /javascript:|<b>|MDB-001|See all releases/);
   assert.match(releasePage(files, '2027-01-01', '2027-01-07'), /Nothing shipped in this period/);
+});
+test('LLM version: llms.txt shape, customer changes only, no emoji, HTML or PR numbers', () => {
+  const text = releaseLlms(files, '2026-12-21', '2026-12-28');
+  assert.match(text, /^# o\/api, Acme: what changed from 2026-12-21 to 2026-12-28\n\n> Customer-facing release notes for AI assistants\./);
+  assert.match(text, /## Acme\n\n### 2026-12-24\n- new: Export\n\n### 2026-12-22\n- Highlight, new: Shared boards <b> — Invite your team\. \(Try boards: https:\/\/acme\.test\/boards\)\n- improved: Faster search — Search answers in under a second\.\n- fixed: Login loop — No more redirect loop\./);
+  assert.doesNotMatch(text, /🚀|🔐|#481|Bump a dependency|MDB-001|javascript:/);
+  const page = releasePage(files, '2026-12-21', '2026-12-28');
+  assert.match(page, /<link rel="alternate" type="text\/markdown" href="llms\.txt"/);
+  assert.match(page, /Prefer not to read\?[\s\S]*<pre># o\/api, Acme: what changed[\s\S]*Shared boards &lt;b&gt;/);
+  assert.match(releaseLlms(files, '2027-01-01', '2027-01-07'), /Nothing shipped in this period\./);
 });
 test('change entries are validated only when they opt in to the contract', () => {
   assert.deepEqual(validateChange('2026-12-22-boards.md', files[2].text).errors, []);

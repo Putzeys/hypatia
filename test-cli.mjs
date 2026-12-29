@@ -68,7 +68,8 @@ test('release-notes reads the local checkout and matches the web view', () => {
   assert.match(md, /## o\/local\n\n### 2026-12-22\n\n⭐ \*\*Shared boards\*\* — Invite your team\./);
   const page = releaseNotesFromDisk(dir, { from: '2026-12-21', to: '2026-12-28', format: 'html' });
   assert.match(page, /<h1>Local Product<\/h1>[\s\S]*<article class="hero">/);
+  assert.match(releaseNotesFromDisk(dir, { from: '2026-12-21', to: '2026-12-28', format: 'llms' }), /^# Local Product: what changed from 2026-12-21 to 2026-12-28\n\n> /);
   assert.throws(() => releaseNotesFromDisk(dir, { from: '2026-12-21' }), /--from YYYY-MM-DD --to YYYY-MM-DD/);
-  assert.throws(() => releaseNotesFromDisk(dir, { from: '2026-12-21', to: '2026-12-28', format: 'pdf' }), /markdown or html/);
+  assert.throws(() => releaseNotesFromDisk(dir, { from: '2026-12-21', to: '2026-12-28', format: 'pdf' }), /markdown, html, or llms/);
   rmSync(dir, { recursive: true, force: true });
 });
