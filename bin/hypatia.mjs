@@ -4,8 +4,11 @@
 //   hypatia next-id            next free MDB ID (working tree and every fetched branch)
 //   hypatia install            copy the md-board-onboarding skill into this repository (Claude Code and other agents)
 //   hypatia validate           validate docs/board/ against MD Board v1
-import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+//   hypatia release-notes --from YYYY-MM-DD --to YYYY-MM-DD [--format markdown|html] [--repo owner/name]
+//                              release notes from this checkout's docs/ (no GitHub connection needed)
+import { cpSync, existsSync, mkdirSync, writeFileSync, readFileSync, readdirSync, lstatSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createCard, nextId, parseArgs } from '../.agents/skills/md-board-onboarding/scripts/new.mjs';
 import { validateRepo } from '../.agents/skills/md-board-onboarding/scripts/validate.mjs';
@@ -30,6 +33,37 @@ Follow [the shared skill](../../../.agents/skills/md-board-onboarding/SKILL.md) 
   return { target, pointer };
 }
 
+// The workspace's parsing and release-notes functions live in index.html (the browser has no build step);
+// load that same code here so the CLI and the web view produce identical output.
+function workspaceFunctions() {
+  const html = readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), '../index.html'), 'utf8');
+  const module = { exports: {} };
+  new Function('module', 'localStorage', 'document', html.split('<script>')[1].split('// ---------- GitHub')[0])(module, {}, {});
+  return module.exports;
+}
+function markdownFiles(directory, root, out = []) {
+  if (!existsSync(directory)) return out;
+  for (const name of readdirSync(directory).sort()) {
+    const path = join(directory, name), info = lstatSync(path);
+    if (info.isSymbolicLink()) continue;
+    if (info.isDirectory()) markdownFiles(path, root, out);
+    else if (name.endsWith('.md') && info.size <= 2_000_000) out.push({ path: relative(root, path).split(sep).join('/'), text: readFileSync(path, 'utf8') });
+  }
+  return out;
+}
+export function releaseNotesFromDisk(root, { from, to, format = 'markdown', repo } = {}) {
+  const date = (value) => /^\d{4}-\d{2}-\d{2}$/.test(value || '') && new Date(value).toISOString().slice(0, 10) === value;
+  if (!date(from) || !date(to)) throw new Error('Use --from YYYY-MM-DD --to YYYY-MM-DD.');
+  if (!['markdown', 'html'].includes(format)) throw new Error('--format must be markdown or html.');
+  root = resolve(root);
+  if (!repo) {
+    try { repo = execFileSync('git', ['-C', root, 'remote', 'get-url', 'origin'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim().match(/[:/]([^/:]+\/[^/]+?)(?:\.git)?$/)?.[1]; } catch {}
+  }
+  const files = markdownFiles(join(root, 'docs'), root).map((file) => ({ ...file, repo: repo || basename(root) }));
+  const { releaseNotes, releasePage } = workspaceFunctions();
+  return format === 'html' ? releasePage(files, from, to) : releaseNotes(files, from, to);
+}
+
 if (import.meta.url === `file://${process.argv[1]}` || process.argv[1]?.endsWith('/hypatia') || process.argv[1]?.endsWith('hypatia.mjs')) {
   const [command, ...args] = process.argv.slice(2);
   const options = parseArgs(args), root = options.dir || '.';
@@ -42,8 +76,10 @@ if (import.meta.url === `file://${process.argv[1]}` || process.argv[1]?.endsWith
     } else if (command === 'validate') {
       const errors = validateRepo(root); errors.forEach((e) => console.error(e));
       if (errors.length) process.exitCode = 1; else console.log('MD Board v1: valid');
+    } else if (command === 'release-notes') {
+      process.stdout.write(releaseNotesFromDisk(root, options));
     } else {
-      console.log('Usage: hypatia <new "Title" | next-id | install | validate> [options]');
+      console.log('Usage: hypatia <new "Title" | next-id | install | validate | release-notes --from YYYY-MM-DD --to YYYY-MM-DD [--format html]> [options]');
       if (command) process.exitCode = 1;
     }
   } catch (error) { console.error(error.message); process.exitCode = 1; }

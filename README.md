@@ -78,6 +78,7 @@ npx github:Putzeys/hypatia install                       # copy the skill (+ Cla
 npx github:Putzeys/hypatia new "Fix duplicate sign-up" --priority high --owner ana
 npx github:Putzeys/hypatia next-id                       # only print the next free ID
 npx github:Putzeys/hypatia validate                      # check docs/board/ against MD Board v1
+npx github:Putzeys/hypatia release-notes --from 2026-12-01 --to 2026-12-31 --format html > release-notes.html
 ```
 
 `new` takes the next free `MDB-NNN` from the working tree **and every fetched branch**, so an ID already used by an open pull request is not reused; run `git fetch` first. After `install`, the same commands work offline with `node .agents/skills/md-board-onboarding/scripts/new.mjs`, and agents find the skill on their own. Add the validator to CI so two branches never merge the same ID.
