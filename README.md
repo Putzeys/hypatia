@@ -43,6 +43,10 @@ To follow real repositories, choose **Configure projects → GitHub App**, enter
 
 Connection settings stay in the ignored `.md-board/config.json`; the App's private key stays in its file. The process binds to loopback and refreshes GitHub every minute while running. See the [local setup guide](docs/guides/local-workspace.md) for permissions, token renewal, and reader behavior.
 
+## Host it for your team
+
+Hypatia can also run on a hosting service so a few people open it in the browser: set `HYPATIA_HOSTED=1` and the environment variables in the [hosting guide](docs/guides/hosting.md). Everyone signs in with GitHub and only the logins you list get in; repositories and credentials stay in the host's environment variables, never in the repository. The guide walks through Render's free plan.
+
 ## Bring your own agent
 
 You choose the agent and authenticate directly with its provider. The prompts and Markdown contract can be used with an agent that can inspect and edit a local Git checkout; skill discovery varies by tool. For tools without skill support, attach the SKILL.md and referenced contract as task instructions.

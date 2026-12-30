@@ -1,6 +1,6 @@
 # Security and credentials
 
-Hypatia is a personal local workspace. Its server binds to `127.0.0.1`; it is not a multi-user hosting service.
+Hypatia is a personal local workspace. By default its server binds to `127.0.0.1`. The optional [hosted mode](docs/guides/hosting.md) (`HYPATIA_HOSTED=1`) serves a small team behind HTTPS: every request needs a GitHub sign-in from an allowlisted login, sessions are signed `HttpOnly` cookies, the user's GitHub token is never stored, and repositories and credentials come only from environment variables (the setup screen and configuration API are disabled).
 
 ## Keep credentials with their owner
 
