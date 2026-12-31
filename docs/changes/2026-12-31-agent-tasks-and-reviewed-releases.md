@@ -1,6 +1,7 @@
 # Prepare work for your agents and review release drafts with source evidence
 MD Board: 1
 Summary: Turn selected work, documents or release changes into a portable agent task, then review its returned wording against the source snapshots before exporting.
+PR: #5
 Type: new
 Highlight: yes
 Audience: customer
