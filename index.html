@@ -219,6 +219,72 @@
   .merge-badge.unverified { color:var(--high); background:color-mix(in srgb,var(--high) 10%,var(--surface)) }
   .pr-detail { display:block; font-size:11px; color:var(--mute); margin-top:5px; line-height:1.6 }
   .li .t:has(.pr-detail) { white-space:normal; overflow-wrap:anywhere }
+  /* A shared workspace shell: context, agent task, evidence, and human review. */
+  .workspace-title { display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:22px }
+  .workspace-title h1 { font-size:28px;margin:0 0 6px;letter-spacing:-.035em }
+  .workspace-title p { margin:0;color:var(--ink2);font-size:13px;max-width:700px }
+  .workspace-actions { display:flex;gap:8px;align-items:center;flex-wrap:wrap }
+  .release { max-width:1500px;padding:30px 32px 50px }
+  .release-workspace { display:grid;grid-template-columns:230px minmax(0,1fr);gap:24px;align-items:start }
+  .scope-panel { border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:18px;min-width:0 }
+  .scope-panel summary { font-weight:600;cursor:pointer;font-size:13px;list-style-position:inside }
+  .scope-panel label { display:block;font-size:12px;color:var(--ink2);margin:18px 0 6px }
+  .scope-panel .ctl,.scope-panel input { width:100%;min-width:0 }
+  .scope-panel input[type=date] { padding-right:10px;background-image:none }
+  .scope-panel .none { font-size:12px;line-height:1.8 }
+  .scope-stats { margin:20px 0 0;border-top:1px solid var(--line);padding-top:14px;font-size:12px;color:var(--ink2) }
+  .scope-stats div { display:flex;justify-content:space-between;gap:12px;margin-bottom:8px }
+  .scope-stats b { color:var(--ink);font-weight:600 }
+  .appearance { border-top:1px solid var(--line);padding-top:14px;margin-top:16px }
+  .appearance summary { font-size:12px }
+  .appearance .btn { margin-top:10px;white-space:normal }
+  .preview-toolbar { display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap }
+  .preview-toolbar .none { font-size:11px }
+  #relFrame { height:max(640px,calc(100vh - 300px));border-radius:12px }
+  .release-help { margin-top:18px;font-size:12px;color:var(--ink2);line-height:1.8 }
+  .release-help summary { cursor:pointer }
+  .release-help code { overflow-wrap:anywhere }
+  .agents-workspace { width:100%;max-width:1600px;margin:auto;padding:30px 32px 50px }
+  .agent-flow { display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:10px;background:var(--surface);margin-bottom:24px;overflow:hidden }
+  .agent-flow div { padding:14px 18px;font-size:12px;color:var(--ink2);border-right:1px solid var(--line) }
+  .agent-flow div:last-child { border:0 }.agent-flow b { color:var(--accent);margin-right:7px }
+  .agent-grid { display:grid;grid-template-columns:245px minmax(0,1fr) 275px;gap:22px;align-items:start }
+  .agent-panel { min-width:0;border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden }
+  .agent-panel h2 { font-size:13px;margin:0;padding:16px 18px;border-bottom:1px solid var(--line) }
+  .agent-panel-body { padding:18px }.agent-side { display:flex;flex-direction:column;gap:18px }
+  .agent-panel-body label { display:block;font-size:12px;color:var(--ink2);margin-bottom:7px }
+  .agent-panel-body .ctl,.agent-panel-body textarea,.agent-panel-body input[type=text] { width:100%;min-width:0;margin-bottom:16px }
+  .agent-panel-body textarea,.agent-panel-body input[type=text] { border:1px solid var(--line);border-radius:6px;padding:9px 10px;background:var(--bg);color:var(--ink);font:inherit }
+  .agent-panel-body textarea { resize:vertical;min-height:110px;font-size:12px }
+  .agent-source-list { max-height:550px;overflow:auto;padding:8px 16px }
+  .agent-source-list label { display:flex;align-items:flex-start;gap:9px;padding:12px 0;border-bottom:1px solid var(--line);font-size:12px;cursor:pointer }
+  .agent-source-list input { accent-color:var(--accent);margin:4px 0 0;flex-shrink:0 }
+  .agent-source-list small { display:block;color:var(--mute);font-size:10px;overflow-wrap:anywhere;margin-top:4px }
+  .agent-sources summary { padding:16px;font-weight:600;cursor:pointer;font-size:13px }
+  .agent-sources .workspace-actions { padding:0 16px 12px }.agent-sources .text-btn { font-size:11px }
+  .agent-meta { padding:14px 16px;border-top:1px solid var(--line);font-size:11px;color:var(--ink2);overflow-wrap:anywhere;line-height:1.8 }
+  .agent-tabs { display:flex;gap:5px;margin-bottom:12px;flex-wrap:wrap }
+  .agent-tabs .btn { font-size:12px }.agent-tabs .btn[aria-selected=true] { color:var(--accent);background:var(--accent-soft);border-color:var(--accent) }
+  .agent-output { border:1px solid var(--line);border-radius:12px;min-height:540px;background:var(--surface);padding:22px;min-width:0 }
+  .agent-output pre { white-space:pre-wrap;overflow-wrap:anywhere;font:11px/1.9 ui-monospace,SFMono-Regular,Menlo,monospace;margin:0;max-height:650px;overflow:auto }
+  .agent-output .markdown-body { font-size:13px;padding:0 }
+  .agent-brief h2 { font-size:21px;letter-spacing:-.02em;margin:0 0 10px }.agent-brief h3 { font-size:12px;margin:24px 0 8px;color:var(--ink2) }
+  .agent-brief p,.agent-brief li { font-size:13px;line-height:1.9;color:var(--ink2) }.agent-brief ul { padding-left:20px }.agent-brief .brief-goal { color:var(--ink);font-size:16px;margin:12px 0 22px }
+  .agent-payload { border-top:1px solid var(--line);margin-top:26px;padding-top:18px }.agent-payload summary { margin-bottom:15px }
+  .agent-output details { margin-bottom:18px }.agent-output summary { color:var(--accent);cursor:pointer;font-size:12px;overflow-wrap:anywhere }
+  #agFrame { width:100%;height:780px;border:0;border-radius:8px;background:#fbfaf8 }
+  .agent-review label { display:flex;gap:8px;align-items:flex-start;font-size:12px;margin:18px 0;color:var(--ink2) }
+  .agent-review input { margin-top:5px;accent-color:var(--accent) }
+  .agent-review .btn { width:100%;margin-top:9px }.agent-review .ctl { width:100%;font-size:12px }
+  .agent-review ul { padding-left:17px;font-size:12px;color:var(--ink2);line-height:1.8 }
+  .agent-review .error { color:var(--urg) }.agent-ready { color:var(--done);font-weight:600 }
+  .agent-file-label { border:1px solid var(--line);border-radius:6px;padding:10px;display:block;font-size:12px;cursor:pointer;overflow-wrap:anywhere }
+  #agImport { max-width:100%;font-size:11px }
+  .agent-status { font-size:12px;color:var(--ink2);line-height:1.8;margin:14px 0;overflow-wrap:anywhere }
+  .agent-status:empty { display:none }.agent-output .banner { margin-bottom:16px }.agent-scope-note { font-size:12px;color:var(--ink2);line-height:1.8;margin:0 0 18px }
+  .btn:disabled { opacity:.5;cursor:default }.agent-output button { overflow-wrap:anywhere }
+  @media(max-width:1150px){.agent-grid{grid-template-columns:210px minmax(0,1fr)}.agent-side{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr}}
+  @media(max-width:700px){.workspace-title{display:block}.workspace-title .workspace-actions{margin-top:18px}.agents-workspace,.release{padding:24px 16px}.release-workspace,.agent-grid{display:flex;flex-direction:column}.release-workspace>*,.agent-grid>*,.agent-side>*{width:100%}.agent-side{display:flex;flex-direction:column}.scope-panel{padding:14px}.scope-panel summary{font-size:12px}.agent-flow div{font-size:10px;padding:12px 10px}.agent-flow b{display:block;margin:0 0 3px}.agent-output{padding:17px}.agent-tabs .btn{font-size:11px;padding:8px 10px}.agent-source-list{max-height:280px}.views{overflow:auto;white-space:nowrap}.view-tab{padding:12px 13px}.release .workspace-title h1,.agents-workspace .workspace-title h1{font-size:26px}}
 </style>
 </head>
 <body>
@@ -234,11 +300,12 @@
   <button id="boardTab" role="tab" aria-selected="true" aria-controls="board" class="view-tab">Board</button>
   <button id="documentsTab" role="tab" aria-selected="false" aria-controls="documents" class="view-tab">Documents <span id="documentCount">0</span></button>
   <button id="releaseTab" role="tab" aria-selected="false" aria-controls="release" class="view-tab">Release notes</button>
+  <button id="agentsTab" role="tab" aria-selected="false" aria-controls="agents" class="view-tab">Work with agents</button>
 </nav>
 <section id="setup" hidden aria-labelledby="setupTitle">
   <span class="eyebrow">One local workspace · all your repositories</span>
   <h2 id="setupTitle">Connect once. Follow everything.</h2>
-  <p>Your board and document library share one GitHub connection. Install your App on the three repositories, then select them below.</p>
+  <p>Your board and document library share one GitHub connection. Install your App on the repositories you want to follow, then select them below.</p>
   <div id="localHint" class="banner" hidden>Start Hypatia with <code>npm start</code>, then open <a href="http://127.0.0.1:4173">http://127.0.0.1:4173</a>. No npm install is needed. This static page can still show the demo.</div>
   <label for="authType">Connection</label>
   <select id="authType" class="ctl"><option value="github-app">GitHub App (recommended)</option><option value="pat">Personal access token</option></select>
@@ -279,7 +346,7 @@
     <select id="fType" class="ctl" aria-label="Document type"><option value="">All types</option></select>
     <select id="fWho" class="ctl" aria-label="Owner"><option value="">All owners</option></select>
   </div>
-  <div class="view-note"><span id="resultCount" role="status"></span><button id="clearFilters" class="text-btn">Clear filters</button><label class="toggle"><input type="checkbox" id="fDone"> Include closed</label></div>
+  <div class="view-note"><span id="resultCount" role="status"></span><button id="clearFilters" class="text-btn">Clear filters</button><button id="boardAgent" class="btn">Prepare agent task</button><label class="toggle"><input type="checkbox" id="fDone"> Include closed</label></div>
 </section>
 <main id="board" hidden aria-label="Work by stage">
   <section class="col"><div class="col-h"><span class="sd" style="background:var(--open)"></span>To do<span class="count" id="n0"></span></div><div class="col-help">Tasks and proposals that have not started</div><div class="col-b" id="c0"></div></section>
@@ -299,7 +366,7 @@
     <div id="docNotice" class="banner" hidden role="status"></div>
     <div id="docEmpty" class="reader-empty"><span class="eyebrow">A shared view of your project</span><h2>Find the context behind the work.</h2><p>Choose a document to read it here. Links to available documents open in this library.</p></div>
     <article id="docReader" hidden>
-      <header class="reader-header"><div><div id="docBreadcrumb" class="breadcrumb"></div><span id="docKind" class="none"></span></div><a id="docSource" class="btn" target="_blank" rel="noopener">Open on GitHub ↗</a></header>
+      <header class="reader-header"><div><div id="docBreadcrumb" class="breadcrumb"></div><span id="docKind" class="none"></span></div><div class="workspace-actions"><button id="docAgent" class="btn primary">Prepare agent task</button><a id="docSource" class="btn" target="_blank" rel="noopener">Open on GitHub ↗</a></div></header>
       <div id="docBody" class="markdown-body" tabindex="-1"></div>
       <section class="doc-references"><h3>Resolved by · merge verification</h3><div id="docResolution"></div><h3>Related pull requests</h3><div id="docPullRequests"></div></section>
       <section class="doc-references"><h3>Referenced by</h3><div id="docBacklinks"></div></section>
@@ -307,19 +374,56 @@
   </div>
 </section>
 <section id="release" class="doc-main release" hidden aria-label="Release notes">
-  <span class="eyebrow">What shipped</span>
-  <p class="none">One launch per date, newest first: highlights, then new, improved, and fixed. Built from change entries (<code>docs/changes/YYYY-MM-DD-*.md</code>, brand in <code>docs/changes/README.md</code>); <code>Audience: internal</code> entries are left out. The Markdown draft adds closed work items, for your agent to rewrite with <code>assets/release-notes.md</code>. LLMs is the same content as <code>llms.txt</code>, for people who would rather ask an AI assistant. <b>Copy theme template</b> gives an editable brand and theme for <code>docs/changes/README.md</code> (same as <code>hypatia release-notes init</code>). Remote images only load in the downloaded page.</p>
-  <div class="row"><label>From <input type="date" id="relFrom" class="ctl"></label><label>To <input type="date" id="relTo" class="ctl"></label>
-    <select id="relRepo" class="ctl" aria-label="Release notes repository"><option value="">All repositories</option></select>
-    <span class="seg" role="group" aria-label="Release notes format"><button id="relPageBtn" class="btn" aria-pressed="true">Page</button><button id="relMdBtn" class="btn" aria-pressed="false">Markdown</button><button id="relLlmBtn" class="btn" aria-pressed="false">LLMs</button></span>
-    <button id="relCopy" class="btn">Copy for LLMs</button><button id="relDownload" class="btn primary">Download HTML</button><button id="relTheme" class="btn" title="Brand and theme template for docs/changes/README.md">Copy theme template</button><span id="relMsg" role="status" class="none"></span></div>
-  <iframe id="relFrame" title="Release notes page preview" sandbox="allow-popups allow-popups-to-escape-sandbox"></iframe>
-  <div id="relBody" class="markdown-body" hidden></div>
+  <div class="workspace-title"><div><h1>Release notes</h1><p>Choose what changed, prepare a task for your agent, and review the result before sharing.</p></div><div class="workspace-actions"><button id="relCopy" class="btn">Copy for AI</button><button id="relDownload" class="btn">Export source HTML</button><button id="relAgent" class="btn primary">Prepare agent task ↗</button></div></div>
+  <div class="release-workspace">
+    <details id="relScope" class="scope-panel" open><summary>Release scope</summary>
+      <label for="relRepo">Repository</label><select id="relRepo" class="ctl" aria-label="Release notes repository"></select>
+      <label for="relFrom">From</label><input type="date" id="relFrom" class="ctl">
+      <label for="relTo">To</label><input type="date" id="relTo" class="ctl">
+      <div id="relStats" class="scope-stats"></div>
+      <details class="appearance"><summary>Appearance</summary><p class="none">The repository defines its brand and theme.</p><button id="relTheme" class="btn">Copy theme template</button></details>
+    </details>
+    <div style="min-width:0"><div class="preview-toolbar"><span class="seg" role="group" aria-label="Release notes format"><button id="relPageBtn" class="btn" aria-pressed="true">Page</button><button id="relMdBtn" class="btn" aria-pressed="false">Markdown</button><button id="relLlmBtn" class="btn" aria-pressed="false">AI text</button></span><span class="none">Source preview · not an agent-reviewed release</span></div>
+      <span id="relMsg" role="status" class="none"></span><iframe id="relFrame" title="Release notes page preview" sandbox="allow-popups allow-popups-to-escape-sandbox"></iframe>
+      <div id="relBody" class="markdown-body" hidden></div>
+      <details class="release-help"><summary>How this is generated</summary><p>Change entries come from <code>docs/changes/YYYY-MM-DD-*.md</code>; brand and theme from <code>docs/changes/README.md</code>. Internal entries are excluded from the page and AI text. The Markdown source draft also includes work items closed in the period. Preparing an agent task includes only selected customer changes. A merge or a dated entry does not establish deployment.</p><p>The preview blocks remote images and fonts; the downloaded page can load them. Copy a theme template or run <code>hypatia release-notes init</code> in the target checkout. Source exports are deterministic drafts. Use Work with agents to import, review and export a returned result.</p></details>
+    </div>
+  </div>
+</section>
+<section id="agents" class="agents-workspace" hidden aria-label="Work with agents">
+  <div class="workspace-title"><div><h1>Your agent drafts. You steer.</h1><p>Select the context, set the task, and review the sources behind the returned result. Use your existing agent session and authentication.</p></div><div class="workspace-actions"><button id="agDownload" class="btn">Download task JSON</button><button id="agCopy" class="btn primary">Copy task for agent ↗</button></div></div>
+  <div class="agent-flow" aria-label="Agent workflow"><div><b>1</b>Choose context</div><div><b>2</b>Give your agent the task</div><div><b>3</b>Import and review the result</div></div>
+  <div class="agent-grid">
+    <details id="agSources" class="agent-panel agent-sources" open><summary>Sources <span id="agSourceCount" class="none"></span></summary><div class="workspace-actions"><button id="agSelectAll" class="text-btn">Select all</button><button id="agSelectNone" class="text-btn">Clear selection</button></div><div id="agSourceList" class="agent-source-list"></div><div id="agMeta" class="agent-meta"></div></details>
+    <div style="min-width:0"><div class="agent-tabs" role="tablist" aria-label="Agent working view"><button class="btn" id="agTaskTab" data-agent-tab="task" role="tab" aria-selected="true" aria-controls="agTaskPanel">Agent task</button><button class="btn" id="agResultTab" data-agent-tab="result" role="tab" aria-selected="false" aria-controls="agResultPanel">Result preview</button><button class="btn" id="agEvidenceTab" data-agent-tab="evidence" role="tab" aria-selected="false" aria-controls="agEvidencePanel">Evidence</button></div>
+      <div class="agent-output"><div id="agTaskPanel" role="tabpanel" aria-labelledby="agTaskTab"><div id="agTaskBrief" class="agent-brief"></div><details class="agent-payload"><summary>Inspect the full task and source snapshots</summary><pre id="agTaskText"></pre></details></div>
+      <div id="agResultPanel" role="tabpanel" aria-labelledby="agResultTab" hidden><p id="agResultEmpty" class="agent-scope-note">Import a JSON result from your agent to preview it here. Download a result template to give the agent the exact response format.</p><iframe id="agFrame" title="Returned release preview" hidden sandbox="allow-popups allow-popups-to-escape-sandbox"></iframe><div id="agReport" class="markdown-body" hidden></div></div>
+      <div id="agEvidencePanel" role="tabpanel" aria-labelledby="agEvidenceTab" hidden><p class="agent-scope-note">Compare the returned wording with the exact source snapshots. A source association does not prove that the interpretation is correct.</p><div id="agEvidence"></div></div></div>
+    </div>
+    <aside class="agent-side"><section class="agent-panel"><h2>Your direction</h2><div class="agent-panel-body">
+      <label for="agKind">Task</label><select id="agKind" class="ctl"><option value="investigate">Investigate work and blockers</option><option value="explain">Explain selected documents</option><option value="release">Draft customer release notes</option></select>
+      <label for="agGoal">Goal</label><textarea id="agGoal" maxlength="4000" placeholder="Describe the outcome you want. Leave blank to use the task default."></textarea>
+      <label for="agLanguage">Draft language</label><input id="agLanguage" type="text" maxlength="100" value="repository" placeholder="repository, English, Português…">
+      <div id="agHighlightField" hidden><label for="agHighlight">Release highlight</label><select id="agHighlight" class="ctl"></select></div>
+      <p class="none">This task asks for a proposal. It authorizes reading and returning a result. Your agent needs a separately scoped task to edit files or publish.</p>
+      <details class="release-help"><summary>Using your own agent</summary><p>Copy the task into any agent that can read files and return JSON, or download the bundle. The browser does not start or monitor the session. Its GitHub connection is separate from your agent's authentication. Use the CLI's <code>task</code> command for the same workflow without the browser.</p></details>
+    </div></section>
+    <section class="agent-panel"><h2>Returned result & review</h2><div class="agent-panel-body agent-review">
+      <p class="agent-scope-note">Ask your agent to return <code>hypatia.result.v1</code> JSON. Imports stay in this tab's memory.</p>
+      <button id="agTemplate" class="btn">Download result template</button>
+      <label class="agent-file-label" for="agImport">Import result JSON<input id="agImport" type="file" accept=".json,application/json"></label>
+      <div id="agStatus" class="agent-status" role="status" aria-live="polite"></div>
+      <label><input id="agReviewed" type="checkbox" disabled><span>I reviewed the wording, source support and open questions in this result.</span></label>
+      <select id="agExportFormat" class="ctl" aria-label="Reviewed result export format"><option value="markdown">Markdown</option><option value="html">HTML release page</option><option value="llms">AI release text</option><option value="json">JSON result with review record</option></select>
+      <button id="agExport" class="btn primary" disabled>Export reviewed result ↓</button>
+    </div></section></aside>
+  </div>
 </section>
 <div id="scrim"></div>
 <aside id="panel" role="dialog" aria-modal="true" aria-label="Document details" hidden tabindex="-1"></aside>
 
 <script src="./markdown.js"></script>
+<script src="./agents.js"></script>
 <script>
 // Read-only workspace. A local process keeps GitHub credentials off the browser.
 const POLL_MS = 60_000;
@@ -451,21 +555,21 @@ function changeEntry(path, text) {
 // Default theme of the release page. The page's :root and the editable template (`hypatia release-notes init`)
 // both come from here, so the template always lists every variable with its real default.
 const RELEASE_THEME = [
-  ["--bg", "#f7f4f1", "page background"], ["--ink", "#1d1b22", "main text"], ["--muted", "#55505e", "secondary text"],
-  ["--card", "#fff", "cards and lists"], ["--line", "#e7e1dc", "borders"], ["--radius", "20px", "corner radius"],
-  ["--font", 'ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif', "body font"], ["--heading-font", "var(--font)", "title font"]
+  ["--bg", "#fbfaf8", "page background"], ["--ink", "#24232c", "main text"], ["--muted", "#686270", "secondary text"],
+  ["--card", "#fff", "cards and lists"], ["--line", "#e6e3e9", "borders"], ["--radius", "12px", "corner radius"],
+  ["--font", 'ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif', "body font"], ["--heading-font", "Georgia, serif", "title font"]
 ];
 const RELEASE_SELECTORS = [
-  [".top", "header with the name and logo"], [".launch h2", "launch date (uses --primary; pick a light color on dark backgrounds)"],
-  [".hero", "highlight card"], [".item", "New and Improved cards"], [".fixes li", "Fixed items"], [".nobugs", '"No bugs this time"'],
-  [".btn", "call-to-action buttons"], [".report", '"Found a bug?" block'], ["footer", "Recent releases footer"], [".llm", '"Prefer not to read?" block']
+  [".top", "header with the name and logo"], [".launch h2", "launch date"],
+  [".hero", "highlight card"], [".item", "New and Improved entries"], [".fixes li", "Fixed items"], [".release-nav", "date navigation"],
+  [".btn", "call-to-action buttons"], [".report", "feedback link"], ["footer", "Recent releases footer"], [".llm", "Read with AI block"]
 ];
 function releaseTemplate(name) {
   return `# Release notes
 Name: ${name}
 Logo:
-Primary color: #6a0572
-Accent color: #ff5c77
+Primary color: #6652ce
+Accent color: #6652ce
 Bug report:
 Releases:
 
@@ -486,8 +590,8 @@ function releaseBrand(files, repo) {
   const file = files.find((entry) => entry.repo === repo && entry.path === "docs/changes/README.md");
   const head = file ? stripCode(file.text).split("\n").slice(0, 20).join("\n") : "";
   const color = (value, fallback) => /^#[0-9a-f]{3}(?:[0-9a-f]{3})?$/i.test(value) ? value : fallback;
-  return { name: field(head, "Name") || repo, logo: httpsUrl(field(head, "Logo")), primary: color(field(head, "Primary color"), "#6a0572"),
-    accent: color(field(head, "Accent color"), "#ff5c77"), bugReport: httpsUrl(field(head, "Bug report")), releases: httpsUrl(field(head, "Releases")),
+  return { name: field(head, "Name") || repo, logo: httpsUrl(field(head, "Logo")), primary: color(field(head, "Primary color"), "#6652ce"),
+    accent: color(field(head, "Accent color"), "#6652ce"), bugReport: httpsUrl(field(head, "Bug report")), releases: httpsUrl(field(head, "Releases")),
     // Theme: the first ```css block, applied over the default page CSS. "<" is escaped so it cannot close the <style> tag.
     css: (file?.text.replace(/\r\n/g, "\n").match(/^```css\n([\s\S]*?)^```\s*$/m)?.[1] || "").slice(0, 20_000).replace(/</g, "\\3C ") };
 }
@@ -542,10 +646,10 @@ function releasePage(files, from, to) {
   const e = esc, plain = (text) => e(text.replace(/[`*]/g, ""));
   const day = (date) => new Date(date + "T00:00:00Z").toLocaleDateString("en", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
   const link = (url, label, cls = "btn") => `<a class="${cls}" href="${e(url)}" target="_blank" rel="noopener">${e(label)}</a>`;
-  const card = (c, cls) => `<article class="${cls}">${c.image ? `<img src="${e(c.image)}" alt="">` : ""}<h4>${c.emoji ? `<span class="emoji">${e(c.emoji)}</span> ` : ""}${plain(c.title)}</h4>${c.summary ? `<p>${plain(c.summary)}</p>` : ""}${c.action || c.pr ? `<div class="meta">${c.action ? link(c.action.url, c.action.label) : ""}${c.pr ? `<span class="pr">${e(c.pr)}</span>` : ""}</div>` : ""}</article>`;
+  const card = (c, cls) => `<article class="${cls}">${c.image ? `<img src="${e(c.image)}" alt="${plain(c.title)}" loading="lazy">` : ""}${cls === "hero" ? '<span class="highlight-label">Highlight</span>' : ""}<h4>${c.emoji ? `<span class="emoji" aria-hidden="true">${e(c.emoji)}</span> ` : ""}${plain(c.title)}</h4>${c.summary ? `<p>${plain(c.summary)}</p>` : ""}${c.action || c.pr ? `<div class="meta">${c.action ? link(c.action.url, c.action.label) : ""}${c.pr ? `<span class="pr">${e(c.pr)}</span>` : ""}</div>` : ""}</article>`;
   const data = releaseData(files, from, to).filter((r) => r.launches.length);
-  // With several repositories on one page their themes all apply; filter by repository for a faithful theme.
-  const themes = [...new Set(data.map((r) => r.brand.css).filter(Boolean))];
+  // Repository CSS may contain :root or global selectors. Only apply it to a single-brand export.
+  const themes = data.length === 1 && data[0].brand.css ? [data[0].brand.css] : [];
   const repos = data.map((r, index) => {
     const b = r.brand, anchor = (date) => `r${index}-${date}`;
     const launches = r.launches.map((l) => {
@@ -553,58 +657,53 @@ function releasePage(files, from, to) {
       const fixed = of("fixed");
       return `<section class="launch" id="${anchor(l.date)}"><h2><span class="date">${e(day(l.date))}</span></h2>
 ${l.changes.filter((c) => c.highlight).map((c) => card(c, "hero")).join("")}
-${of("new").length ? `<h3>✨ New</h3><div class="grid">${of("new").map((c) => card(c, "item")).join("")}</div>` : ""}
-${of("improved").length ? `<h3>⚡ Improved</h3><div class="grid">${of("improved").map((c) => card(c, "item")).join("")}</div>` : ""}
-<h3>🐛 Fixed</h3>${fixed.length ? `<ul class="fixes">${fixed.map((c) => `<li><span class="emoji">${e(c.emoji || "🐛")}</span><div><strong>${plain(c.title)}</strong>${c.summary ? ` ${plain(c.summary)}` : ""}</div></li>`).join("")}</ul>` : `<p class="nobugs">No bugs this time 🎉</p>`}
+${of("new").length ? `<h3>New</h3><div class="grid">${of("new").map((c) => card(c, "item")).join("")}</div>` : ""}
+${of("improved").length ? `<h3>Improved</h3><div class="grid">${of("improved").map((c) => card(c, "item")).join("")}</div>` : ""}
+${fixed.length ? `<h3>Fixed</h3><ul class="fixes">${fixed.map((c) => `<li>${c.emoji ? `<span class="emoji" aria-hidden="true">${e(c.emoji)}</span>` : ""}<div><strong>${plain(c.title)}</strong>${c.summary ? ` ${plain(c.summary)}` : ""}</div></li>`).join("")}</ul>` : ""}
 </section>`;
     }).join("\n");
     return `<div class="brand" style="--primary:${b.primary};--accent:${b.accent}">
-<header class="top">${b.logo ? `<img class="logo" src="${e(b.logo)}" alt="">` : ""}<div><h1>${e(b.name)}</h1><p>What's new · ${e(day(from))} – ${e(day(to))}</p></div></header>
-${launches}
-${b.bugReport ? `<section class="report"><h3>🐛 Found a bug?</h3><p>Help us squash it. Your feedback is invaluable.</p>${link(b.bugReport, "Report a bug")}</section>` : ""}
-<footer><h3>🚀 Recent releases</h3><div class="releases">${r.launches.map((l) => `<a class="release" href="#${anchor(l.date)}">${e(day(l.date))}</a>`).join("")}</div>${b.releases ? link(b.releases, "See all releases") : ""}</footer>
+<header class="top">${b.logo ? `<img class="logo" src="${e(b.logo)}" alt="">` : ""}<div><h1>${e(b.name)}</h1><p>${e(day(from))} – ${e(day(to))}</p></div></header>
+<div class="edition-intro"><span class="highlight-label">Product updates</span><h2>What's new.</h2><p>New capabilities, improvements, and fixes, with the latest changes first.</p></div>
+<div class="release-layout"><nav class="release-nav" aria-label="${e(b.name)} release dates"><strong>On this page</strong>${r.launches.map((l) => `<a href="#${anchor(l.date)}">${e(day(l.date))}</a>`).join("")}</nav><div class="launches">${launches}</div></div>
+${b.bugReport ? `<section class="report"><h3>Have feedback?</h3>${link(b.bugReport, "Report a bug")}</section>` : ""}
+<footer><h3>Recent releases</h3><div class="releases">${r.launches.map((l) => `<a class="release" href="#${anchor(l.date)}">${e(day(l.date))}</a>`).join("")}</div>${b.releases ? link(b.releases, "See all releases") : ""}</footer>
 </div>`;
   });
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>What's new</title><link rel="alternate" type="text/markdown" href="llms.txt" title="Release notes for AI assistants">
 <style>
 :root{${RELEASE_THEME.map(([name, value]) => `${name}:${value}`).join(";")}}
-*{box-sizing:border-box}body{margin:0;font:16px/1.6 var(--font);color:var(--ink);background:var(--bg)}
-h1,h2,h3,h4{font-family:var(--heading-font)}
-.brand{max-width:860px;margin:0 auto;padding:32px 20px 0}
-.top{display:flex;align-items:center;gap:16px;padding:28px;border-radius:calc(var(--radius) + 4px);color:#fff;background:linear-gradient(135deg,var(--primary),var(--accent))}
-.top h1{margin:0;font-size:clamp(28px,5vw,44px);letter-spacing:-.03em;line-height:1.1}.top p{margin:4px 0 0;opacity:.85}
-.logo{width:56px;height:56px;border-radius:calc(var(--radius) * .7);object-fit:cover;background:#fff}
-.launch{margin:40px 0}.launch h2{margin:0 0 16px;font-size:14px;text-transform:uppercase;letter-spacing:.08em;color:var(--primary)}
-.date{padding:4px 12px;border-radius:99px;background:color-mix(in srgb,var(--primary) 12%,transparent)}
-h3{margin:28px 0 12px;font-size:20px;letter-spacing:-.01em}
-.hero,.item{background:var(--card);border-radius:var(--radius);padding:24px;box-shadow:0 1px 2px rgba(0,0,0,.05),0 8px 24px rgba(0,0,0,.05)}
-.hero{border:2px solid var(--accent);padding:32px}.hero h4{font-size:clamp(24px,4vw,34px);line-height:1.15;letter-spacing:-.02em;margin:0 0 10px}
-.item h4{margin:0 0 6px;font-size:18px}.hero p,.item p{margin:0;color:var(--muted)}
-.hero img,.item img{display:block;width:100%;border-radius:calc(var(--radius) * .7);margin:0 0 18px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
-.meta{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px}.pr{font-size:13px;color:var(--muted);opacity:.8}
-.btn{display:inline-block;padding:10px 18px;border-radius:99px;background:var(--accent);color:#fff;text-decoration:none;font-weight:600}
-.btn:hover{filter:brightness(.95)}
-.fixes{list-style:none;margin:0;padding:0;display:grid;gap:10px}.fixes li{display:flex;gap:12px;background:var(--card);border-radius:calc(var(--radius) * .7);padding:14px 16px}
-.fixes .emoji{font-size:20px}.fixes div{color:var(--muted)}.fixes strong{color:var(--ink)}
-.nobugs{margin:0;padding:14px 16px;border-radius:calc(var(--radius) * .7);background:var(--card);color:var(--muted)}
-.report{margin:40px 0;padding:24px;border-radius:var(--radius);background:var(--card);border:1px dashed var(--primary)}.report h3{margin-top:0}
-footer{margin:40px 0 32px;padding:28px;border-radius:calc(var(--radius) + 4px);color:#fff;background:var(--primary)}footer h3{margin:0 0 14px}
-.releases{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}.release{padding:6px 12px;border-radius:99px;border:1px solid rgba(255,255,255,.5);color:#fff;text-decoration:none;font-size:14px}
-.empty{max-width:860px;margin:80px auto;text-align:center;color:var(--muted)}
-.llm{max-width:860px;margin:0 auto 40px;padding:0 20px}.llm>div{padding:24px;border-radius:var(--radius);background:var(--card);border:1px solid var(--line)}.llm h3{margin:0 0 6px}.llm p{margin:0 0 12px;color:var(--muted)}
-.llm summary{cursor:pointer;font-weight:600}.llm pre{margin:12px 0 0;padding:16px;border-radius:12px;background:var(--bg);white-space:pre-wrap;font:13px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ink)}
+*{box-sizing:border-box}body{margin:0;font:15px/1.75 var(--font);color:var(--ink);background:var(--bg)}
+a{color:var(--primary);text-underline-offset:4px}:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+.brand{max-width:1080px;margin:0 auto;padding:0 32px}.top{display:flex;align-items:center;gap:12px;padding:28px 0;border-bottom:1px solid var(--line)}
+.top h1{margin:0;font:650 20px/1.3 var(--font);letter-spacing:-.04em}.top p{margin:4px 0 0;color:var(--muted);font-size:12px}
+.logo{width:36px;height:36px;border-radius:8px;object-fit:contain}.edition-intro{padding:42px 0 32px;border-bottom:1px solid var(--line)}
+.edition-intro h2{font:400 clamp(36px,6vw,58px)/1.15 var(--heading-font);letter-spacing:-.045em;margin:12px 0}.edition-intro p{max-width:500px;color:var(--muted);margin:0}
+.highlight-label{font:650 10px/1.5 var(--font);text-transform:uppercase;letter-spacing:.13em;color:var(--primary)}
+.release-layout{display:grid;grid-template-columns:150px minmax(0,1fr);gap:34px;padding-top:28px}.release-nav{font-size:12px;overflow-wrap:anywhere}.release-nav strong{display:block;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.08em;margin-bottom:15px}.release-nav a{display:block;margin-bottom:12px;text-decoration:none}
+.launch{margin:0 0 44px;scroll-margin-top:24px}.launch h2{margin:0 0 18px;font:600 12px/1.5 var(--font);color:var(--ink)}.date{font-variant-numeric:tabular-nums}
+h3{margin:24px 0 12px;font:600 12px/1.5 var(--font);letter-spacing:.01em;color:var(--muted)}
+.hero{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:26px;box-shadow:0 4px 18px rgba(30,20,40,.035)}
+.hero h4{font:600 clamp(23px,3vw,30px)/1.25 var(--font);letter-spacing:-.035em;margin:10px 0 12px}.hero p,.item p{margin:0;color:var(--muted)}
+.item{padding:18px 0;border-bottom:1px solid var(--line)}.item h4{font:600 17px/1.4 var(--font);letter-spacing:-.02em;margin:0 0 7px}.hero img,.item img{display:block;width:100%;border-radius:calc(var(--radius) * .7);margin:0 0 20px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:0}.meta{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:18px}.pr{font-size:11px;color:var(--muted)}
+.btn{display:inline-block;padding:8px 12px;border-radius:6px;background:color-mix(in srgb,var(--primary) 9%,var(--card));border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:12px;font-weight:600}.btn:hover{border-color:var(--primary)}
+.fixes{list-style:none;margin:0;padding:0}.fixes li{display:flex;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}.fixes div{color:var(--muted)}.fixes strong{color:var(--ink)}.emoji{font-size:.9em}
+.report{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:24px 0;padding:20px 0;border-top:1px solid var(--line)}.report h3{margin:0}
+footer{margin:20px 0 32px;padding:22px 0;border-top:1px solid var(--line)}footer h3{margin:0 0 12px}.releases{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:16px}.release{font-size:12px;text-decoration:none}
+.empty{max-width:860px;margin:80px auto;text-align:center;color:var(--muted)}.llm{max-width:1080px;margin:0 auto 40px;padding:0 32px}.llm>div{padding:20px;border-radius:var(--radius);background:var(--card);border:1px solid var(--line)}.llm h3{margin:0 0 6px;color:var(--ink)}.llm p{margin:0 0 12px;color:var(--muted);font-size:13px}.llm summary{cursor:pointer;font-size:13px}.llm pre{margin:12px 0 0;padding:16px;border-radius:8px;background:var(--bg);white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.8 ui-monospace,SFMono-Regular,Menlo,monospace}
+@media(max-width:600px){.brand,.llm{padding-left:20px;padding-right:20px}.edition-intro{padding-top:30px}.release-layout{display:block}.release-nav{display:flex;gap:14px;overflow:auto;white-space:nowrap;padding-bottom:20px}.release-nav strong{display:none}.release-nav a{margin:0}.hero{padding:21px}.top{padding-top:22px}.edition-intro p{font-size:13px}}
 </style>${themes.length ? `<style>\n${themes.join("\n")}\n</style>` : ""}</head><body>
 ${repos.length ? repos.join("\n") : `<p class="empty">Nothing shipped in this period.</p>`}
-${repos.length ? `<section class="llm"><div><h3>🤖 Prefer not to read?</h3><p>Paste this into your AI assistant and ask what changed for you. It is also published as <code>llms.txt</code> next to this page.</p><details><summary>Text for AI assistants</summary><pre>${e(releaseLlms(files, from, to))}</pre></details></div></section>` : ""}
+${repos.length ? `<section class="llm"><div><h3>Read with AI</h3><p>Give your assistant the release text below and ask what changed for you. Publish the same text as <code>llms.txt</code> next to this page.</p><details><summary>Text for AI assistants</summary><pre>${e(releaseLlms(files, from, to))}</pre></details></div></section>` : ""}
 </body></html>
 `;
 }
 if (typeof module !== "undefined") module.exports = { parseDoc, bucket, openPriority, openItems, field, statusLabel, releaseNotes, releasePage, releaseLlms, releaseData, releaseTemplate, changeEntry };
 
 // ---------- GitHub (through the local process) ----------
-const state = { docs: [], files: [], prs: [], lastSync: 0, error: "", view: "all", tab: "board", demo: false, demoServer: false, configuring: false, syncing: false, localAvailable: false, settings: null, csrf: "", formatIssues: [], prWarnings: [] };
+const state = { docs: [], files: [], prs: [], repositories: [], boardFiles: [], lastSync: 0, error: "", view: "all", tab: "board", demo: false, demoServer: false, configuring: false, syncing: false, localAvailable: false, settings: null, csrf: "", formatIssues: [], prWarnings: [] };
 async function localRequest(path, options = {}) {
   const response = await fetch(path, { ...options, headers: { ...(options.body ? { "Content-Type": "application/json", "X-MD-Board-CSRF": state.csrf } : {}), ...options.headers } });
   const data = await response.json();
@@ -628,6 +727,7 @@ async function sync(force = false) {
     if (!data.configured) { state.syncing = false; return showSetup(); }
     if (state.demo) { state.syncing = false; return; }
     state.files = data.repos.flatMap((repo) => repo.files);
+    state.repositories = data.repos.map((repo) => ({ name: repo.full, branch: repo.branch, revision: repo.revision, origin: state.demoServer ? "demo" : "github", stale: data.errors.some((error) => !error.repo || error.repo === repo.full), observed_at: repo.checkedAt ? new Date(repo.checkedAt).toISOString() : null }));
     state.formatIssues = data.repos.flatMap((repo) => (repo.formatIssues || []).map((issue) => ({ ...issue, repo: repo.full })));
     const invalid = new Set(state.formatIssues.map((issue) => issue.repo + ":" + issue.path));
     state.docs = state.files.filter((file) => !invalid.has(file.repo + ":" + file.path)).map((file) => { const parsed = parseDoc(file.path, file.text); return parsed && { ...parsed, repo: file.repo, url: file.url, resolution: file.resolution }; }).filter(Boolean);
@@ -635,9 +735,10 @@ async function sync(force = false) {
     state.prWarnings = data.repos.flatMap((repo) => (repo.prWarnings || []).map((message) => repo.full + ": " + message));
     state.error = data.errors.map((error) => `${error.repo ? error.repo + ": " : ""}${error.message}`).join(" · ");
     state.lastSync = data.lastAttempt || Date.now();
-  } catch (error) { state.error = error.message; }
+  } catch (error) { state.error = error.message; state.repositories = state.repositories.map((repo) => ({ ...repo, stale: true })); }
   state.syncing = false;
   if (!state.configuring && !state.demo) render();
+  if (ag.initialized) { renderAgentSources(); refreshAgentTask(); }
 }
 
 // ---------- UI ----------
@@ -675,6 +776,7 @@ function render() {
   $("board").hidden = state.tab !== "board"; $("views").hidden = false;
   $("documents").hidden = state.tab !== "documents"; $("refresh").hidden = state.demo;
   $("release").hidden = state.tab !== "release"; $("releaseTab").setAttribute("aria-selected", String(state.tab === "release"));
+  $("agents").hidden = state.tab !== "agents"; $("agentsTab").setAttribute("aria-selected", String(state.tab === "agents"));
   $("boardTab").setAttribute("aria-selected", String(state.tab === "board"));
   $("documentsTab").setAttribute("aria-selected", String(state.tab === "documents"));
   $("documentCount").textContent = state.files.length;
@@ -707,6 +809,8 @@ function render() {
     state.view === "priority" ? urgent(d) : state.view === "unassigned" ? !d.owner.trim() : d.bucket === 1)));
   document.querySelectorAll("[data-view]").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.view === state.view)));
   const visible = list.filter((d) => $("fDone").checked || d.bucket !== 2).length;
+  state.boardFiles = list.filter((d) => $("fDone").checked || d.bucket !== 2).map((d) => state.files.find((file) => file.repo === d.repo && file.path === d.path)).filter(Boolean);
+  $("boardAgent").disabled = !state.boardFiles.length;
   $("resultCount").textContent = `${visible} document${visible === 1 ? "" : "s"} in this view · highest priorities first`;
   const rank = (d) => (d.prio ? PRIOS.indexOf(d.prio) : 9);
   [0, 1, 2].forEach((b) => {
@@ -765,7 +869,7 @@ function openPanel(d) {
   $("panel").innerHTML = `<div class="ph"><button class="x" id="close" aria-label="Close">×</button>
       <div class="row top"><span class="type t-${esc(d.type)}">${esc(d.type)}</span><span class="repo">${esc(d.repo)}</span></div>
       <h2>${d.type === "Handoff" ? "" : `<span class="id">${esc(d.id)}</span>`}${esc(d.type === "Handoff" ? d.title + " · " + d.date : shortTitle(d))}</h2>
-      <div class="row"><button class="btn primary" data-open-doc="${esc(d.repo + ":" + d.path)}">Read document</button><a class="btn" href="${esc(d.url)}" target="_blank" rel="noopener">Open on GitHub ↗</a></div></div>
+      <div class="row"><button class="btn primary" data-open-doc="${esc(d.repo + ":" + d.path)}">Read document</button><button class="btn" data-agent-key="${esc(d.repo + ":" + d.path)}">Prepare agent task</button><a class="btn" href="${esc(d.url)}" target="_blank" rel="noopener">Open on GitHub ↗</a></div></div>
     <div class="pb">${d.format ? '<p class="none">MD Board v1 · data recorded in the repository</p>' : '<p class="none">Legacy document · fields as recorded in the source</p>'}${!d.owner ? '<p class="banner">No owner has been assigned in the documentation.</p>' : ""}<dl class="props">${Object.keys(label).filter((k) => d[k])
       .map((k) => `<dt>${label[k]}</dt><dd>${k === "prio" ? `<span class="prio ${d.prio}">${d.prio}</span>` : k === "owner" ? `<span class="row">${avatars(d[k])} ${esc(d[k])}</span>` : k === "status" ? esc(statusLabel(d)) : esc(d[k])}</dd>`).join("")}</dl>
       <div class="sec">Recorded tasks · ${(d.pending || []).length}</div>
@@ -789,6 +893,8 @@ function closePanel() {
 }
 
 document.addEventListener("click", (e) => {
+  const agentLink = e.target.closest("[data-agent-key]");
+  if (agentLink) { const file = state.files.find((file) => fileKey(file) === agentLink.dataset.agentKey); if (file) startAgent("investigate", [file]); return; }
   const docLink = e.target.closest("[data-doc-key], [data-open-doc]");
   if (docLink && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
     e.preventDefault(); return openDocument(docLink.dataset.docKey || docLink.dataset.openDoc, docLink.dataset.docHash);
@@ -816,7 +922,7 @@ $("clearFilters").onclick = () => { ["q", "fRepo", "fType", "fWho"].forEach((id)
 // ---------- document library ----------
 function fileKey(file) { return file.repo + ":" + file.path; }
 function fileTitle(file) { return (file.text.match(/^#\s+(.+)$/m) || [, file.path.split("/").pop()])[1]; }
-function switchTab(tab) { state.tab = tab; closePanel(); render(); }
+function switchTab(tab) { state.tab = tab; closePanel(); render(); $(tab + "Tab").scrollIntoView({ block: "nearest", inline: "nearest" }); }
 $("boardTab").onclick = () => switchTab("board");
 $("documentsTab").onclick = () => switchTab("documents");
 $("releaseTab").onclick = () => switchTab("release");
@@ -825,20 +931,31 @@ let releaseView = "page", releaseDemoRange = false;
 function releaseArgs() { return [state.files.filter((file) => !$("relRepo").value || file.repo === $("relRepo").value), $("relFrom").value, $("relTo").value]; }
 // What each view copies and downloads: the page copies its LLM text, since HTML is not useful in a chat.
 const RELEASE_VIEWS = {
-  page: { copy: "Copy for LLMs", text: () => releaseLlms(...releaseArgs()), download: "Download HTML", file: () => [releasePage(...releaseArgs()), "text/html", "html"] },
-  markdown: { copy: "Copy Markdown", text: () => releaseNotes(...releaseArgs()), download: "Download Markdown", file: () => [releaseNotes(...releaseArgs()), "text/markdown", "md"] },
-  llms: { copy: "Copy for LLMs", text: () => releaseLlms(...releaseArgs()), download: "Download llms.txt", file: () => [releaseLlms(...releaseArgs()), "text/plain", "llms.txt"] }
+  page: { copy: "Copy for AI", text: () => releaseLlms(...releaseArgs()), download: "Export source HTML", file: () => [releasePage(...releaseArgs()), "text/html", "html"] },
+  markdown: { copy: "Copy Markdown", text: () => releaseNotes(...releaseArgs()), download: "Export source Markdown", file: () => [releaseNotes(...releaseArgs()), "text/markdown", "md"] },
+  llms: { copy: "Copy for AI", text: () => releaseLlms(...releaseArgs()), download: "Export source llms.txt", file: () => [releaseLlms(...releaseArgs()), "text/plain", "llms.txt"] }
 };
 function renderRelease() {
   // The fictional demo data is dated December 2026; open the demo on that month.
   if ((state.demo || state.demoServer) && !releaseDemoRange) { releaseDemoRange = true; $("relFrom").value = "2026-12-01"; $("relTo").value = "2026-12-31"; }
-  fillSelect($("relRepo"), state.files.map((file) => file.repo));
+  const chosen = $("relRepo").value;
+  const repos = [...new Set(state.files.map((file) => file.repo))].sort();
+  $("relRepo").innerHTML = repos.map((repo) => `<option value="${esc(repo)}">${esc(repo)}</option>`).join("");
+  $("relRepo").value = repos.includes(chosen) ? chosen : state.files.find((file) => changeEntry(file.path, file.text))?.repo || repos[0] || "";
   [["relPageBtn", "page"], ["relMdBtn", "markdown"], ["relLlmBtn", "llms"]].forEach(([id, view]) => $(id).setAttribute("aria-pressed", String(releaseView === view)));
   $("relCopy").textContent = RELEASE_VIEWS[releaseView].copy; $("relDownload").textContent = RELEASE_VIEWS[releaseView].download; $("relMsg").textContent = "";
+  try { HypatiaAgents.dateRange($("relFrom").value, $("relTo").value); }
+  catch (error) { $("relMsg").textContent = error.message; $("relAgent").disabled = true; $("relCopy").disabled = true; $("relDownload").disabled = true; $("relFrame").hidden = true; $("relBody").hidden = true; $("relStats").textContent = "Choose a valid date range."; return; }
+  const files = releaseArgs()[0], entries = files.map((file) => changeEntry(file.path, file.text)).filter((change) => change && change.date >= $("relFrom").value && change.date <= $("relTo").value);
+  const customer = entries.filter((change) => !change.internal);
+  $("relStats").innerHTML = `<div>Customer changes <b>${customer.length}</b></div><div>Release dates <b>${new Set(customer.map((change) => change.date)).size}</b></div><div>Internal entries excluded <b>${entries.length - customer.length}</b></div>`;
+  $("relAgent").disabled = !customer.length; $("relCopy").disabled = false; $("relDownload").disabled = false;
   $("relFrame").hidden = releaseView !== "page"; $("relBody").hidden = releaseView === "page";
-  if (releaseView === "page") $("relFrame").srcdoc = releasePage(...releaseArgs());
-  else if (releaseView === "markdown") $("relBody").innerHTML = MDBoardMarkdown.renderMarkdown(releaseNotes(...releaseArgs()));
-  else $("relBody").innerHTML = `<pre><code>${esc(releaseLlms(...releaseArgs()))}</code></pre>`;
+  if (releaseView === "page") { const page = releasePage(...releaseArgs()); if ($("relFrame").srcdoc !== page) $("relFrame").srcdoc = page; }
+  else {
+    const body = releaseView === "markdown" ? MDBoardMarkdown.renderMarkdown(releaseNotes(...releaseArgs())) : `<pre><code>${esc(releaseLlms(...releaseArgs()))}</code></pre>`;
+    if ($("relBody").renderedContent !== body) { $("relBody").innerHTML = body; $("relBody").renderedContent = body; }
+  }
 }
 ["relFrom", "relTo", "relRepo"].forEach((id) => $(id).addEventListener("input", renderRelease));
 [["relPageBtn", "page"], ["relMdBtn", "markdown"], ["relLlmBtn", "llms"]].forEach(([id, view]) => { $(id).onclick = () => { releaseView = view; renderRelease(); }; });
@@ -859,6 +976,127 @@ $("relDownload").onclick = () => {
   a.download = ext === "llms.txt" ? "llms.txt" : `release-notes-${$("relFrom").value}-${$("relTo").value}.${ext}`; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 };
+
+// ---------- portable agent tasks and local result review ----------
+const ag = { initialized: false, kind: "investigate", selected: new Set(), scope: null, task: null, result: null, report: null, error: "", tab: "task", generation: 0, importGeneration: 0, busy: false };
+function downloadText(text, name, type = "text/plain") {
+  const link = document.createElement("a"); link.href = URL.createObjectURL(new Blob([text], { type })); link.download = name; link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
+function agentCandidates() {
+  return state.files.filter((file) => {
+    if (ag.kind !== "release") return true;
+    const change = changeEntry(file.path, file.text);
+    return file.repo === ag.scope?.repo && change && !change.internal && change.date >= ag.scope.from && change.date <= ag.scope.to;
+  });
+}
+function startAgent(kind, files) {
+  ag.initialized = true; ag.kind = kind; ag.scope = kind === "release" ? { repo: $("relRepo").value, from: $("relFrom").value, to: $("relTo").value } : null;
+  ag.selected = new Set(files.filter((file) => !file.skipped).map(fileKey));
+  ag.task = null; ag.result = null; ag.report = null; ag.error = ""; ag.tab = "task";
+  $("agGoal").value = ""; $("agLanguage").value = "repository"; $("agKind").value = kind; $("agReviewed").checked = false;
+  $("agSources").open = !matchMedia("(max-width:700px)").matches;
+  switchTab("agents"); renderAgentSources(); refreshAgentTask();
+}
+function renderAgentSources() {
+  const focusedSource = document.activeElement?.dataset.agentSource;
+  const files = agentCandidates(), keys = new Set(files.filter((file) => !file.skipped).map(fileKey));
+  ag.selected = new Set([...ag.selected].filter((key) => keys.has(key)));
+  $("agSourceCount").textContent = `${ag.selected.size} / ${files.length}`;
+  $("agSourceList").innerHTML = files.length ? files.map((file) => `<label><input type="checkbox" data-agent-source="${esc(fileKey(file))}" ${ag.selected.has(fileKey(file)) ? "checked" : ""} ${file.skipped ? "disabled" : ""}><span>${esc(fileTitle(file))}<small>${esc(file.repo + " / " + file.path)}${file.skipped ? " · unavailable" : ""}</small></span></label>`).join("") : '<p class="none">No available sources in this scope. Choose a release period or open a document or board view first.</p>';
+  const previous = $("agHighlight").value;
+  $("agHighlight").innerHTML = '<option value="">Keep source highlights</option>' + files.filter((file) => ag.selected.has(fileKey(file))).map((file) => `<option value="${esc(fileKey(file))}">${esc(fileTitle(file))}</option>`).join("");
+  if (ag.selected.has(previous)) $("agHighlight").value = previous;
+  $("agHighlightField").hidden = ag.kind !== "release";
+  if (focusedSource) [...$("agSourceList").querySelectorAll("input")].find((input) => input.dataset.agentSource === focusedSource)?.focus();
+}
+async function refreshAgentTask() {
+  const generation = ++ag.generation; ag.busy = true; ag.error = ""; renderAgentResult();
+  try {
+    const files = agentCandidates().filter((file) => ag.selected.has(fileKey(file))).map((file) => ({ ...file, change: changeEntry(file.path, file.text) }));
+    const task = await HypatiaAgents.createTask({ files, repositories: state.repositories, kind: ag.kind, goal: $("agGoal").value,
+      from: ag.scope?.from, to: ag.scope?.to, language: $("agLanguage").value || "repository", highlight: $("agHighlight").value || null,
+      brand: ag.kind === "release" ? state.files.find((file) => file.repo === ag.scope.repo && file.path === "docs/changes/README.md") : null });
+    if (generation !== ag.generation) return;
+    if (task.context_id !== ag.task?.context_id) { ag.result = null; ag.report = null; $("agReviewed").checked = false; }
+    ag.task = task;
+    $("agMeta").innerHTML = task.repositories.map((repo) => `<div><b>${esc(repo.name)}</b><br>${esc(repo.branch || "Unknown branch")} · ${repo.revision ? esc(repo.revision.slice(0, 12)) : "No pinned commit"}${repo.dirty ? " · local changes" : ""}${repo.stale ? " · stale snapshot" : ""}</div>`).join("") + (ag.scope ? `<div>${esc(ag.scope.from)} → ${esc(ag.scope.to)}</div>` : "");
+    $("agTaskText").textContent = HypatiaAgents.taskMarkdown(task);
+    $("agTaskBrief").innerHTML = `<span class="eyebrow">Prepared for your agent</span><h2>${{ release: "Draft customer release notes", investigate: "Investigate selected work", explain: "Explain selected documents" }[task.kind]}</h2><p class="brief-goal">${esc(task.goal)}</p><h3>Context to share</h3><p>${task.sources.length} selected source snapshot${task.sources.length === 1 ? "" : "s"} from ${task.repositories.length} repositor${task.repositories.length === 1 ? "y" : "ies"}${ag.scope ? ` · ${esc(ag.scope.from)} → ${esc(ag.scope.to)}` : ""}.</p><p>Language: ${esc(task.decisions.language === "repository" ? "follow repository conventions" : task.decisions.language)}. ${task.decisions.highlight_source_id ? "Your selected highlight is included in the task." : task.kind === "release" ? "Keep the highlights recorded in the sources." : ""}</p><h3>Expected from the agent</h3><ul><li>${task.kind === "release" ? "Customer-facing titles and summaries linked to the selected changes." : "Findings and next steps supported by the selected documents."}</li><li>Source associations and reasons for anything left out.</li><li>Questions and checks reported for your review.</li></ul><h3>Your next step</h3><p>Copy this task into your agent session, or give it the downloaded task and result template. Import its JSON response to preview and review the wording here.</p><p class="none">The task asks for a proposal. It does not start the agent or authorize file edits, execution or publishing.</p>`;
+  } catch (error) {
+    if (generation !== ag.generation) return;
+    ag.error = error.message; ag.task = null; ag.result = null; ag.report = null; $("agReviewed").checked = false;
+    $("agTaskText").textContent = error.message; $("agTaskBrief").textContent = error.message; $("agEvidence").textContent = "Select available sources to inspect their snapshots."; $("agEvidence").renderedContent = null; $("agMeta").textContent = "Task not prepared.";
+  } finally { if (generation === ag.generation) { ag.busy = false; renderAgentResult(); } }
+}
+function renderAgentResult() {
+  const ready = !!ag.task && !ag.busy;
+  ["agCopy", "agDownload", "agTemplate", "agImport"].forEach((id) => $(id).disabled = !ready);
+  $("agReviewed").disabled = !ready || !ag.report?.valid;
+  $("agExport").disabled = !ready || !ag.report?.valid || !$("agReviewed").checked;
+  $("agResultEmpty").hidden = !!ag.report?.valid; $("agFrame").hidden = !ag.report?.valid || ag.kind !== "release"; $("agReport").hidden = !ag.report?.valid;
+  if (ag.report?.valid) {
+    if (ag.kind === "release") { const page = releasePage(HypatiaAgents.releaseFiles(ag.task, ag.report, state.files), ag.scope.from, ag.scope.to); if ($("agFrame").srcdoc !== page) $("agFrame").srcdoc = page; }
+    $("agReport").innerHTML = (ag.kind === "release" ? '<h2>Operator review</h2>' : "") + MDBoardMarkdown.renderMarkdown(HypatiaAgents.reportMarkdown(ag.task, ag.report));
+  } else { $("agFrame").removeAttribute("srcdoc"); $("agReport").textContent = ""; }
+  if (ag.task) {
+    const evidence = (ag.report?.valid ? `<div class="markdown-body">${MDBoardMarkdown.renderMarkdown(HypatiaAgents.reportMarkdown(ag.task, ag.report))}</div><h3>Exact source snapshots</h3>` : "") + ag.task.sources.map((source, index) => `<details id="ag-source-${index}"><summary>${esc(source.repo + " / " + source.path)}</summary><p class="none">SHA-256: ${esc(source.digest_sha256)}</p><pre>${esc(source.text)}</pre></details>`).join("");
+    if ($("agEvidence").renderedContent !== evidence) { $("agEvidence").innerHTML = evidence; $("agEvidence").renderedContent = evidence; }
+  }
+  $("agStatus").innerHTML = ag.busy ? "Preparing context…" : ag.error ? `<span class="error">${esc(ag.error)}</span>` : ag.report ? `${ag.report.valid ? '<span class="agent-ready">Structure and coverage checked.</span>' : '<span class="error">Result needs correction.</span>'}<ul>${ag.report.errors.map((text) => `<li class="error">${esc(text)}</li>`).join("")}${ag.report.warnings.map((text) => `<li>${esc(text)}</li>`).join("")}</ul>` : "Task prepared locally. Give it to your agent and import the returned JSON. No agent has been started.";
+  for (const key of ["task", "result", "evidence"]) { $("ag" + key[0].toUpperCase() + key.slice(1) + "Tab").setAttribute("aria-selected", String(ag.tab === key)); $("ag" + key[0].toUpperCase() + key.slice(1) + "Panel").hidden = ag.tab !== key; }
+  [...$("agExportFormat").options].forEach((option) => option.disabled = ag.kind !== "release" && ["html", "llms"].includes(option.value));
+  if (ag.kind !== "release" && ["html", "llms"].includes($("agExportFormat").value)) $("agExportFormat").value = "markdown";
+}
+$("boardAgent").onclick = () => startAgent("investigate", state.boardFiles);
+$("docAgent").onclick = () => { const file = state.files.find((file) => fileKey(file) === state.activeFile); if (file) startAgent("explain", [file]); };
+$("relAgent").onclick = () => { const files = releaseArgs()[0].filter((file) => { const c = changeEntry(file.path, file.text); return c && !c.internal && c.date >= $("relFrom").value && c.date <= $("relTo").value; }); startAgent("release", files); };
+$("agentsTab").onclick = () => { if (!ag.initialized) startAgent("investigate", state.boardFiles.length ? state.boardFiles : state.files.slice(0, 1)); else switchTab("agents"); };
+$("agKind").onchange = () => {
+  ag.kind = $("agKind").value;
+  if (ag.kind === "release") { renderRelease(); ag.scope = { repo: $("relRepo").value, from: $("relFrom").value, to: $("relTo").value }; ag.selected = new Set(agentCandidates().filter((file) => !file.skipped).map(fileKey)); }
+  else ag.scope = null;
+  renderAgentSources(); refreshAgentTask();
+};
+let agentInputTimer;
+["agGoal", "agLanguage"].forEach((id) => $(id).addEventListener("input", () => { ++ag.generation; ag.busy = true; $("agReviewed").checked = false; renderAgentResult(); clearTimeout(agentInputTimer); agentInputTimer = setTimeout(refreshAgentTask, 200); }));
+$("agHighlight").onchange = () => { $("agReviewed").checked = false; refreshAgentTask(); };
+$("agSourceList").onchange = (event) => { const id = event.target.dataset.agentSource; if (!id) return; if (event.target.checked) ag.selected.add(id); else ag.selected.delete(id); renderAgentSources(); refreshAgentTask(); };
+$("agSelectAll").onclick = () => { ag.selected = new Set(agentCandidates().filter((file) => !file.skipped).map(fileKey)); renderAgentSources(); refreshAgentTask(); };
+$("agSelectNone").onclick = () => { ag.selected.clear(); renderAgentSources(); refreshAgentTask(); };
+$("agCopy").onclick = async () => { if (!ag.task || ag.busy) return; try { await navigator.clipboard.writeText(HypatiaAgents.taskMarkdown(ag.task)); $("agStatus").textContent = "Task copied. Paste it into your agent session. No agent was started."; } catch { $("agStatus").textContent = "Clipboard unavailable. Download the JSON bundle instead."; } };
+$("agDownload").onclick = () => { if (ag.task && !ag.busy) downloadText(JSON.stringify(ag.task, null, 2) + "\n", "hypatia-task.json", "application/json"); };
+$("agTemplate").onclick = () => { if (ag.task && !ag.busy) downloadText(JSON.stringify(HypatiaAgents.resultTemplate(ag.task), null, 2) + "\n", "hypatia-result-template.json", "application/json"); };
+$("agImport").onchange = async () => {
+  const file = $("agImport").files[0], task = ag.task, generation = ag.generation;
+  if (!file || !task || ag.busy) return;
+  const importGeneration = ++ag.importGeneration;
+  $("agReviewed").checked = false; ag.result = null; ag.report = null; ag.error = ""; ag.busy = true; renderAgentResult();
+  try {
+    if (file.size > HypatiaAgents.MAX_BYTES) throw new Error("Result exceeds the 8 MB limit.");
+    const result = JSON.parse(await file.text());
+    const report = await HypatiaAgents.checkResult(task, result, ag.task);
+    if (generation !== ag.generation || importGeneration !== ag.importGeneration || task.context_id !== ag.task?.context_id) throw new Error("Context changed while importing. Prepare a new task and result.");
+    ag.result = result; ag.report = report; ag.tab = report.valid ? "result" : "task";
+  } catch (error) { if (generation === ag.generation) ag.error = error instanceof SyntaxError ? "Invalid JSON result. Ask your agent for the result JSON file." : error.message; }
+  finally { $("agImport").value = ""; if (generation === ag.generation && importGeneration === ag.importGeneration) ag.busy = false; renderAgentResult(); }
+};
+$("agReviewed").onchange = renderAgentResult;
+$("agExport").onclick = () => {
+  if ($("agExport").disabled || !ag.task || ag.busy) return;
+  const format = $("agExportFormat").value;
+  if (format === "json") {
+    const result = { schema: HypatiaAgents.RESULT_SCHEMA, task_id: ag.task.task_id, context_id: ag.task.context_id, producer: typeof ag.result.producer === "string" ? ag.result.producer.slice(0, 200) : "unspecified", entries: ag.report.entries, findings: ag.report.findings, omitted_sources: ag.report.omissions, checks: ag.report.checks, questions: ag.report.questions,
+      human_review: { reviewed_at: new Date().toISOString(), context_id: ag.task.context_id, note: "Local review record, not a signature or independent evidence of correctness." } };
+    return downloadText(JSON.stringify(result, null, 2) + "\n", "hypatia-reviewed-result.json", "application/json");
+  }
+  if (ag.kind !== "release") return downloadText(HypatiaAgents.reportMarkdown(ag.task, ag.report), "hypatia-reviewed-report.md", "text/markdown");
+  const files = HypatiaAgents.releaseFiles(ag.task, ag.report, state.files), renderer = { html: releasePage, markdown: releaseNotes, llms: releaseLlms }[format];
+  downloadText(renderer(files, ag.scope.from, ag.scope.to), format === "llms" ? "llms.txt" : `reviewed-release.${format === "html" ? "html" : "md"}`, format === "html" ? "text/html" : "text/plain");
+};
+document.querySelector(".agent-tabs").onclick = (event) => { const tab = event.target.closest("[data-agent-tab]"); if (tab) { ag.tab = tab.dataset.agentTab; renderAgentResult(); } };
+document.querySelector(".agent-tabs").onkeydown = (event) => { if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return; event.preventDefault(); const keys = ["task", "result", "evidence"], at = keys.indexOf(ag.tab); ag.tab = event.key === "Home" ? keys[0] : event.key === "End" ? keys[2] : keys[(at + (event.key === "ArrowRight" ? 1 : 2)) % 3]; renderAgentResult(); $("ag" + ag.tab[0].toUpperCase() + ag.tab.slice(1) + "Tab").focus(); };
+if (matchMedia("(max-width:700px)").matches) $("relScope").open = false;
 $("refresh").onclick = async () => {
   $("refresh").disabled = true;
   try { await sync(true); } finally { $("refresh").disabled = false; }
@@ -907,15 +1145,15 @@ function renderDocuments() {
 $("views").addEventListener("keydown", (event) => {
   if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
   event.preventDefault();
-  const tabs = ["board", "documents", "release"], at = tabs.indexOf(state.tab);
-  const next = event.key === "Home" ? tabs[0] : event.key === "End" ? tabs[2] : tabs[(at + (event.key === "ArrowRight" ? 1 : 2)) % 3];
-  switchTab(next); $(next === "board" ? "boardTab" : next + "Tab").focus();
+  const tabs = ["board", "documents", "release", "agents"], at = tabs.indexOf(state.tab);
+  const next = event.key === "Home" ? tabs[0] : event.key === "End" ? tabs[3] : tabs[(at + (event.key === "ArrowRight" ? 1 : 3)) % 4];
+  $(next + "Tab").click(); $(next + "Tab").focus();
 });
 
 // ---------- setup ----------
 function showSetup() {
   closePanel(); state.configuring = true;
-  ["workspace", "boardFooter", "board", "documents", "release", "views", "refresh"].forEach((id) => $(id).hidden = true);
+  ["workspace", "boardFooter", "board", "documents", "release", "agents", "views", "refresh"].forEach((id) => $(id).hidden = true);
   $("setup").hidden = false; $("cancelSetup").hidden = !state.files.length && !state.demo;
   $("localHint").hidden = state.localAvailable;
   $("loadRepos").disabled = !state.localAvailable; $("save").disabled = !state.localAvailable;
@@ -954,7 +1192,10 @@ Related:
     <div class="sec">Clear stages</div><p><code>todo</code> → <code>in_progress</code> → <code>done</code>. Use <code>blocked</code> with a <code>Blocker:</code> reason when something prevents progress. Use <code>canceled</code> for work that is no longer needed.</p>
     <p>Priorities: <code>urgent</code>, <code>high</code>, <code>medium</code>, and <code>low</code>. Use <code>Owner: unassigned</code> when no owner is known. Mark delivered tasks with <code>[x]</code>.</p>
     <div class="sec">PR evidence</div><p>Use the optional header <code>Resolved by: owner/repo#123</code> to declare a resolution. Hypatia checks whether the PR merged into the tracked default branch. Open, closed without merge, other-branch, and inaccessible PRs remain unverified. PRs that merely changed a file appear separately. Automatic discovery scans the 100 most recently updated PRs; explicit resolution references are checked regardless of age.</p>
-    <div class="sec">What updates automatically?</div><p>The local process checks GitHub every 60 seconds while it is running. Both views use the same snapshot. The onboarding skill prepares the repository and guides agents to maintain the documents. An optional AI workflow reviews changes and opens an update PR.</p>
+    <div class="sec">Work with your agents</div><p>Use Prepare agent task on a board selection, card, document or release period. Select sources and a goal, then copy or download the task for your existing agent session. Import its JSON result, compare its wording with the source snapshots, and review before exporting. Hypatia checks structure and source associations; you check whether each claim is supported.</p>
+    <p>The browser does not start or monitor an agent. Your agent keeps its own authentication. Prepared reading tasks have no file-editing or publishing authority; implementation and maintenance use separately scoped tasks in your checkout. A changed context invalidates the old result and review.</p>
+    <div class="sec">Release notes</div><p>Choose a repository and period to preview customer-facing change entries. Internal work is excluded. Source exports are deterministic drafts. Work with agents can turn selected changes into a reviewed release; its export uses the returned wording. A dated entry or merged PR does not establish deployment.</p>
+    <div class="sec">What updates automatically?</div><p>The local process checks GitHub every 60 seconds while it is running. All views use the same snapshot. The onboarding skill prepares the repository and guides agents to maintain the documents. An optional AI workflow reviews changes and opens an update PR.</p>
     <p>AI does not run inside this website. Automatic reviews need to be enabled on GitHub with an API key. The board reflects documents on the tracked branch after they are updated.</p>
     <div class="sec">Existing documentation</div><p>SPECs, PRDs, handoffs, and earlier Portuguese v1 items remain readable. New items use the English contract.</p></div>`;
   $("panel").hidden = false; $("panel").classList.add("open"); $("scrim").classList.add("open"); $("close").focus();
@@ -985,7 +1226,8 @@ $("save").onclick = async () => {
 
 $("cancelSetup").onclick = () => { state.configuring = false; render(); };
 $("demo").onclick = () => {
-  state.demo = true; state.configuring = false; state.view = "all"; state.error = "";
+  state.demo = true; state.configuring = false; state.view = "all"; state.tab = "board"; state.error = "";
+  ++ag.generation; ag.selected.clear(); ag.initialized = false; ag.task = null; ag.result = null; ag.report = null;
   state.docs = [
     ["MDB-001", "Simplify customer sign-up", "in_progress", "Ana", "- [ ] Validate required fields with the support team.\n- [ ] Review error messages.", "Reduce confusion during the first visit."],
     ["MDB-002", "Define the results report", "todo", "", "- [ ] Choose the metrics for the first release.", "Make project results easier to understand."],
@@ -1001,6 +1243,12 @@ $("demo").onclick = () => {
     { repo: "example/platform", path: "docs/architecture.md", url: "https://github.com/example/platform/blob/main/docs/architecture.md", text: "# Platform architecture\n\nFictional example of a shared service.\n\n## Decisions\nUse one contract across repositories and keep local credentials outside the browser.\n\n```text\nRepository → Markdown → Board + Documents\n```" },
     { repo: "example/design", path: "docs/experience.md", url: "https://github.com/example/design/blob/main/docs/experience.md", text: "# Experience guidelines\n\nFictional design notes for the team.\n\n## Principles\n- Clear next steps\n- Visible ownership\n- Links to the source\n\n> Human content follows each repository’s language." }
   );
+  state.files.push({ repo: "example/project", path: "docs/changes/README.md", text: "# Release notes\nName: Example Product\n" },
+    { repo: "example/project", path: "docs/changes/2026-12-16-evidence.md", text: "# Follow the evidence behind the work\nMD Board: 1\nSummary: See whether the pull request linked to a work item reached the tracked branch.\nType: new\nHighlight: yes\n\n## What changed\nFictional release example; merge evidence does not establish deployment.\n" },
+    { repo: "example/project", path: "docs/changes/2026-12-11-search.md", text: "# Search the documentation\nMD Board: 1\nSummary: Find a document by a word in its content.\nType: improved\n\n## What changed\nFictional release example.\n" });
+  state.repositories = [...new Set(state.files.map((file) => file.repo))].map((name) => ({ name, branch: "main", revision: null, origin: "demo", stale: false, observed_at: new Date().toISOString() }));
+  state.files.forEach((file) => { file.url ||= `https://github.com/${file.repo}/blob/main/${file.path.split("/").map(encodeURIComponent).join("/")}`; });
+  ag.initialized = false; ag.task = null; ag.result = null; ag.report = null;
   const demoTime = Date.now();
   const demoPR = (number, state, id, path) => ({ repo: "example/project", number, title: `Work on ${id}`, body: id, url: `https://github.com/example/project/pull/${number}`, author: "demo-author", state, mergedAt: state === "merged" ? "2026-12-16T12:00:00Z" : null, baseBranch: "main", changedPaths: [path] });
   state.prs = state.docs.map((doc, index) => demoPR(101 + index, index === 0 ? "open" : index === 1 ? "closed" : "merged", doc.id, doc.path));

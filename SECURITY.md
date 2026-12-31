@@ -18,3 +18,9 @@ Markdown from repositories is untrusted content. The reader escapes raw HTML, re
 ## Report a vulnerability
 
 Use GitHub's private vulnerability reporting for this repository when available. If it is unavailable, ask the maintainer for a private reporting channel without posting exploit details, secrets, or private repository content publicly. Include reproduction steps with generated credentials and sanitized fixtures.
+
+## Portable agent context and result imports
+
+Task bundles contain explicitly selected repository documents and release branding, not connection/provider configuration. Share them only with agents authorized to read those sources. The web workspace does not execute agents, commands, HTML, or tools supplied by a result. Imported task/result content is data; trusted repository instructions and the explicit task scope remain authoritative.
+
+Task/result checks bind context, source digests and supported fields and reject unknown source references. They are not signatures, authenticated agent identities, semantic proof or evidence that a check ran. A reviewed JSON timestamp is a local review record. Inspect source support before using generated wording. Imports and review state stay in tab memory, and exports download files without publishing them. See [the contract and limits](docs/guides/agent-tasks.md).

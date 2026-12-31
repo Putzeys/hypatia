@@ -113,6 +113,9 @@ test('local setup discovers three App repositories and isolates credentials', as
     assert.equal(mock.calls.filter((call) => call.path.includes('/git/blobs/')).length, blobCalls, 'unchanged blobs are cached');
     assert.equal((await fetch(`${base}/.md-board/config.json`)).status, 404);
     assert.equal((await fetch(`${base}/lib/github.mjs`)).status, 404);
+    assert.equal((await fetch(`${base}/agents.js`)).status, 200);
+    assert.equal((await fetch(`${base}/agents.js`, { headers: { 'Sec-Fetch-Site': 'cross-site' } })).status, 403);
+    assert.equal(snapshot.repos[0].revision, 'head-sha');
     assert.equal((await fetch(`${base}/api/config`, { method: 'POST', headers: { ...headers, Origin: 'https://evil.example' }, body: '{}' })).status, 403);
     assert.equal((await fetch(`${base}/api/config`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })).status, 403);
     assert.equal(await new Promise((done, reject) => { const request = httpGet(`${base}/api/config`, { headers: { Host: 'evil.example' } }, (response) => { response.resume(); done(response.statusCode); }); request.on('error', reject); }), 403);

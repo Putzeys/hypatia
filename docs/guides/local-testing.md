@@ -36,6 +36,18 @@ In Board, enable **Include closed**, or browse all items in Documents:
 
 Open a card and select **Read document**. Verify that Board and Documents show the same evidence and that source Markdown has not been rewritten. File-change and ID-mention relationships should appear separately from the explicit resolution check. Verify document links, back-references, search, and mobile layout as needed.
 
+### Agent tasks and releases
+
+1. In **Release notes**, select `demo/product` and December 1–31, 2026. Expect four customer changes on two dates and one internal exclusion. Check Page, Markdown and AI text, brand/date navigation, and source exports. No empty Fixed group should claim that the product has no bugs.
+2. Select **Prepare agent task**. Inspect the selected sources, task ID, content digests, and explicit lack of a real pinned demo commit. Change the goal, output language or highlight and confirm the context identity changes.
+3. Download the task JSON and result template. The template is source-derived, not agent-generated. For a local smoke test, change one entry's title/summary without inventing a new feature, retain IDs and dates/types, and import the JSON. Check that the returned wording appears in the result preview and source mappings appear in Evidence.
+4. Verify export stays disabled until the review checkbox is selected. Export HTML/Markdown/AI text and confirm it contains the returned wording, not a regenerated source summary. Operator findings and open questions must be visible for review and absent from public exports.
+5. Remove a source or change the goal after review. Confirm the old result/review are cleared and export is disabled. Import a result with an unknown source ID, wrong context, missing coverage or invalid JSON; it must stay unavailable for reviewed export.
+6. Try **Prepare agent task** from the current Board filters, one card, and an open document. Confirm only the intended sources are initially selected and that operator tasks require sourced findings.
+7. Check desktop and a 390 px mobile viewport: navigation remains usable, source/scope panels fold, inputs and rendered content fit without horizontal document overflow, and keyboard tabs/focus remain usable. Also inspect setup and help.
+
+No external agent is invoked by this checklist. Use your own agent session for a real authoring trial, then review the actual result. Unit and CLI tests in `test-agents.mjs` cover task binding, tampered bundles, foreign source IDs, coverage, context changes, output escaping, and a prepare/template/check/render cycle with local source changes.
+
 ## 4. Test your real read-only connection
 
 ```bash

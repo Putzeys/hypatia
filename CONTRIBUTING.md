@@ -26,6 +26,8 @@ Use [the agent guide](docs/guides/agents.md) and [structure guide](docs/guides/r
 
 Keep the hosted AI review limited to board documents. Update workflow/prompt/applicator assets and executable copies together. Maintain validation and PR review rather than publishing generated changes directly.
 
+Portable [agent tasks and results](docs/guides/agent-tasks.md) use the shared `agents.js` contract in the browser and CLI. Keep task identity, source snapshots, result checks, prompts, and documentation aligned. Provider integrations must not be implied by a copy/download action. Source mapping is structural evidence for human review, not proof of semantic correctness, test execution, deployment, or agent identity. Preserve the separation between customer release entries and operator findings/questions.
+
 ## Verify and submit
 
 Run:

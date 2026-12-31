@@ -78,14 +78,14 @@ test('release-notes init writes an editable template, never overwrites, and the 
   const dir = repo(), path = join(dir, 'docs/changes/README.md');
   assert.deepEqual(initReleaseTheme(dir, { name: 'Acme' }), { path, action: 'created' });
   const text = readFileSync(path, 'utf8');
-  assert.match(text, /^# Release notes\nName: Acme\nLogo:\nPrimary color: #6a0572\n/);
-  assert.match(text, /```css\n:root \{\n  --bg: #f7f4f1; \/\* page background \*\/\n[\s\S]*  --heading-font: var\(--font\); \/\* title font \*\/\n\}\n\/\* \.top \{ \} header/);
+  assert.match(text, /^# Release notes\nName: Acme\nLogo:\nPrimary color: #6652ce\n/);
+  assert.match(text, /```css\n:root \{\n  --bg: #fbfaf8; \/\* page background \*\/\n[\s\S]*  --heading-font: Georgia, serif; \/\* title font \*\/\n\}\n\/\* \.top \{ \} header/);
   assert.throws(() => initReleaseTheme(dir), /already has a css block/);
   // An existing README without a theme keeps its content and only gains the css block.
   writeFileSync(path, '# Registro\nName: Minha marca\n\nTexto do time.\n');
   initReleaseTheme(dir);
   assert.match(readFileSync(path, 'utf8'), /^# Registro\nName: Minha marca\n\nTexto do time\.\n\n```css\n:root \{/);
-  writeFileSync(path, readFileSync(path, 'utf8').replace('--radius: 20px', '--radius: 3px'));
+  writeFileSync(path, readFileSync(path, 'utf8').replace('--radius: 12px', '--radius: 3px'));
   writeFileSync(join(dir, 'docs/changes/2026-12-22-boards.md'), '# Shared boards\nMD Board: 1\nType: new\n');
   const page = releaseNotesFromDisk(dir, { from: '2026-12-21', to: '2026-12-28', format: 'html' });
   assert.match(page, /<h1>Minha marca<\/h1>/);
