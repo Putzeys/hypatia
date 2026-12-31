@@ -9,6 +9,8 @@ Hypatia is a local-first knowledge workspace for Markdown and agent-maintained r
 - [PR links and merge verification](guides/pull-requests.md)
 - [Test locally before publishing](guides/local-testing.md)
 - [Bring your own agent, account, or API](guides/agents.md)
+- [Portable agent tasks, source evidence, and result review](guides/agent-tasks.md)
+- [Prepare, brand, review, and export release notes](guides/release-notes.md)
 - [Organize documentation and repository knowledge](guides/repository-structure.md)
 
 ## Extend it

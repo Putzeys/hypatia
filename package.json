@@ -7,7 +7,7 @@
   },
   "scripts": {
     "start": "node server.mjs",
-    "test": "node test.mjs && node test-format.mjs && node --test test-local.mjs test-markdown.mjs test-pr-links.mjs test-cli.mjs test-release-notes.mjs",
+    "test": "node test.mjs && node test-format.mjs && node --test test-local.mjs test-markdown.mjs test-pr-links.mjs test-cli.mjs test-release-notes.mjs test-agents.mjs",
     "validate": "node .agents/skills/md-board-onboarding/scripts/validate.mjs .",
     "demo": "node scripts/demo-server.mjs"
   },

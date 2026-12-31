@@ -40,16 +40,20 @@ test('Markdown draft: one launch per date, newest first, highlight then new, imp
   assert.doesNotMatch(md, /Bump a dependency|Old change|MDB-002|MDB-003|javascript:/);
   assert.match(releaseNotes(files, '2027-01-01', '2027-01-07'), /Nothing shipped in this period/);
 });
-test('page: brand, hero, sections, no-bugs message, bug report, recent releases; escaped and https-only', () => {
+test('editorial page: brand, highlight, nonempty groups, date navigation and feedback; escaped and https-only', () => {
   const page = releasePage(files, '2026-12-21', '2026-12-28');
   assert.match(page, /<h1>Acme<\/h1>/);
-  assert.match(page, /--primary:#123456;--accent:#ff5c77/);
-  assert.match(page, /<article class="hero"><img src="https:\/\/acme\.test\/boards\.png" alt=""><h4><span class="emoji">🚀<\/span> Shared boards &lt;b&gt;<\/h4>/);
+  assert.match(page, /--primary:#123456;--accent:#6652ce/);
+  assert.match(page, /<article class="hero"><img src="https:\/\/acme\.test\/boards\.png" alt="Shared boards &lt;b&gt;" loading="lazy">/);
+  assert.match(page, /<span class="highlight-label">Highlight<\/span><h4><span class="emoji" aria-hidden="true">🚀<\/span> Shared boards &lt;b&gt;<\/h4>/);
   assert.match(page, /href="https:\/\/acme\.test\/boards" target="_blank" rel="noopener">Try boards<\/a>/);
-  assert.match(page, /<h3>✨ New<\/h3>[\s\S]*<h3>🐛 Fixed<\/h3><p class="nobugs">No bugs this time 🎉<\/p>/);
-  assert.match(page, /<span class="emoji">🔐<\/span><div><strong>Login loop<\/strong>/);
+  assert.match(page, /<h3>New<\/h3>/);
+  assert.equal((page.match(/<h3>Fixed<\/h3>/g) || []).length, 1, 'only the launch with recorded fixes has a Fixed section');
+  assert.doesNotMatch(page, /No bugs this time|class="nobugs"/);
+  assert.match(page, /<span class="emoji" aria-hidden="true">🔐<\/span><div><strong>Login loop<\/strong>/);
   assert.match(page, /Report a bug<\/a>/);
-  assert.match(page, /🚀 Recent releases<\/h3><div class="releases"><a class="release" href="#r1-2026-12-24">December 24, 2026<\/a><a class="release" href="#r1-2026-12-22">/);
+  assert.match(page, /<nav class="release-nav" aria-label="Acme release dates">/);
+  assert.match(page, /Recent releases<\/h3><div class="releases"><a class="release" href="#r1-2026-12-24">December 24, 2026<\/a><a class="release" href="#r1-2026-12-22">/);
   assert.doesNotMatch(page, /javascript:|<b>|MDB-001|See all releases/);
   assert.match(releasePage(files, '2027-01-01', '2027-01-07'), /Nothing shipped in this period/);
 });
@@ -60,16 +64,17 @@ test('LLM version: llms.txt shape, customer changes only, no emoji, HTML or PR n
   assert.doesNotMatch(text, /🚀|🔐|#481|Bump a dependency|MDB-001|javascript:/);
   const page = releasePage(files, '2026-12-21', '2026-12-28');
   assert.match(page, /<link rel="alternate" type="text\/markdown" href="llms\.txt"/);
-  assert.match(page, /Prefer not to read\?[\s\S]*<pre># o\/api, Acme: what changed[\s\S]*Shared boards &lt;b&gt;/);
+  assert.match(page, /Read with AI[\s\S]*<pre># o\/api, Acme: what changed[\s\S]*Shared boards &lt;b&gt;/);
   assert.match(releaseLlms(files, '2027-01-01', '2027-01-07'), /Nothing shipped in this period\./);
 });
 test('theme: variables and a css block from docs/changes/README.md, unable to leave the style tag', () => {
   const themed = files.map((f) => f.path === 'docs/changes/README.md' ? { ...f, text: f.text + '\n```css\n:root { --radius: 0; --font: Georgia, serif }\n.hero h4 { text-transform: uppercase }\n</style><script>alert(1)</script>\n```\n' } : f);
-  const page = releasePage(themed, '2026-12-21', '2026-12-28');
-  assert.match(page, /:root\{--bg:#f7f4f1;[^}]*--radius:20px;/);
+  const page = releasePage(themed.filter((file) => file.repo === 'o/web'), '2026-12-21', '2026-12-28');
+  assert.match(page, /:root\{--bg:#fbfaf8;[^}]*--radius:12px;/);
   assert.match(page, /<\/style><style>\n:root \{ --radius: 0; --font: Georgia, serif \}\n\.hero h4 \{ text-transform: uppercase \}\n\\3C \/style>\\3C script>alert\(1\)\\3C \/script>\n\n<\/style><\/head>/);
   assert.doesNotMatch(page, /<script>/);
   assert.doesNotMatch(releasePage(files, '2026-12-21', '2026-12-28'), /<\/style><style>/);
+  assert.doesNotMatch(releasePage(themed, '2026-12-21', '2026-12-28'), /text-transform: uppercase|alert\(1\)/, 'one repository theme cannot bleed into another brand in a collection');
 });
 test('change entries are validated only when they opt in to the contract', () => {
   assert.deepEqual(validateChange('2026-12-22-boards.md', files[2].text).errors, []);

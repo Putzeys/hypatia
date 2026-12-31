@@ -8,7 +8,7 @@ import { attachPullRequestLinks } from './lib/pr-links.mjs';
 import { validateItem } from './.agents/skills/md-board-onboarding/scripts/validate.mjs';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
-const STATIC = new Map([['/', ['index.html', 'text/html; charset=utf-8']], ['/index.html', ['index.html', 'text/html; charset=utf-8']], ['/markdown.js', ['markdown.js', 'text/javascript; charset=utf-8']]]);
+const STATIC = new Map([['/', ['index.html', 'text/html; charset=utf-8']], ['/index.html', ['index.html', 'text/html; charset=utf-8']], ['/markdown.js', ['markdown.js', 'text/javascript; charset=utf-8']], ['/agents.js', ['agents.js', 'text/javascript; charset=utf-8']]]);
 const json = (response, code, value) => { response.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8' }); response.end(JSON.stringify(value)); };
 const safeConfig = (config) => config ? { repos: config.repos.map((repo) => repo.full), auth: { type: config.auth.type, ...(config.auth.type === 'github-app' ? { appId: config.auth.appId, keyFile: config.auth.keyFile, installationIds: config.auth.installationIds } : { hasToken: true }) } } : null;
 async function readJSON(request) {

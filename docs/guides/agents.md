@@ -2,6 +2,8 @@
 
 Hypatia keeps knowledge in Git and presents it to people. Your agent does the writing in a local checkout, using its own authentication and model provider. The website neither signs in to model providers nor runs arbitrary agent commands.
 
+For everyday reading, investigation, and release drafting, **Work with agents** prepares a portable task from selected source snapshots and lets you import, inspect and review the returned JSON. The [agent-task guide](agent-tasks.md) documents the browser and CLI workflow, language choices, source/version binding, result schema, and limits. This workflow uses your existing agent session; it does not start or monitor it. File-editing maintenance remains the explicitly scoped checkout workflow described below.
+
 ## Choose how you want to work
 
 | Mode | Authentication | Where edits happen | Included here |

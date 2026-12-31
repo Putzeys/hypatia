@@ -22,10 +22,13 @@ Named after **Hypatia of Alexandria**, a philosopher, mathematician, and teacher
 - **Documents:** browse a knowledge base by repository and folder, search its content, follow references, and read the source behind a card.
 - **Release notes:** turn change entries in `docs/changes/` into a branded, themable page of launches (highlight, new, improved, fixed, bug report, recent releases) to download as HTML, an `llms.txt` version for people who would rather ask an AI assistant, and a Markdown draft for an agent to rewrite for customers.
 - **Agent workflows:** onboard a repository, maintain evidence-backed Markdown, and organize documentation while preserving the repository's conventions.
+- **Work with your agents:** turn a board selection, document, or release period into a portable task with source snapshots and explicit scope. Give it to your existing agent, import its structured result, compare the evidence, and export after review. The browser and CLI share the same provider-independent contract.
 - **One contract across repositories:** agents share the MD Board v1 format; human content follows each repository's language.
 - **Your account, your API, your files:** the agent authenticates with its provider. Hypatia does not require a hosted Hypatia account or hold your model-provider credentials.
 
 The web workspace is read-only. Agents edit files in your checkout, you review their Git diff, and the workspace reflects updates after they reach the tracked GitHub branch. Hypatia does not include an in-browser agent runner or a generic LLM API gateway.
+
+The **Work with agents** view prepares reading/drafting tasks, binds them to exact source snapshots, and reviews returned JSON locally. It does not require model credentials in Hypatia. See the [complete agent-task guide](docs/guides/agent-tasks.md) for browser steps, CLI commands, the task/result contract, source freshness, and review limits. See the [release guide](docs/guides/release-notes.md) for branding and publication.
 
 ## Quick start
 
@@ -80,9 +83,14 @@ npx github:Putzeys/hypatia next-id                       # only print the next f
 npx github:Putzeys/hypatia validate                      # check docs/board/ against MD Board v1
 npx github:Putzeys/hypatia release-notes init           # editable brand and theme in docs/changes/README.md
 npx github:Putzeys/hypatia release-notes --from 2026-12-01 --to 2026-12-31 --format html > release-notes.html   # or --format llms > llms.txt
+npx github:Putzeys/hypatia task --kind release --from 2026-12-01 --to 2026-12-31 > task.json
+npx github:Putzeys/hypatia task template --bundle task.json > result-template.json
+npx github:Putzeys/hypatia task check --bundle task.json --result result.json
 ```
 
 `new` takes the next free `MDB-NNN` from the working tree **and every fetched branch**, so an ID already used by an open pull request is not reused; run `git fetch` first. After `install`, the same commands work offline with `node .agents/skills/md-board-onboarding/scripts/new.mjs`, and agents find the skill on their own. Add the validator to CI so two branches never merge the same ID.
+
+`task` reads selected Markdown and local Git metadata without calling a provider. `task template` creates a source-derived response skeleton for your agent; it is not a generated draft. `task check` verifies structure and source binding, and `task render` exports a returned result. Human review establishes whether the wording is supported. Source mapping alone does not establish deployment or correctness. Detailed options and examples are in [Work with your own agents](docs/guides/agent-tasks.md).
 
 ## Link work to pull requests
 
