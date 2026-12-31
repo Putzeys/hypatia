@@ -41,7 +41,7 @@ const sessionOf = (res) => (res.headers['set-cookie'] || []).find((c) => c.start
 async function signIn(server, code) {
   const start = await call(server, '/auth/login');
   const state = new URL(start.headers.location).searchParams.get('state'), stateCookie = start.headers['set-cookie'][0].split(';')[0];
-  return call(server, `/auth/callback?code=${code}&state=${state}`, { headers: { Cookie: stateCookie, 'Sec-Fetch-Site': 'cross-site' } });
+  return call(server, `/auth/callback?code=${code}&state=${state}`, { headers: { Cookie: stateCookie, 'Sec-Fetch-Site': 'cross-site', 'Sec-Fetch-Mode': 'navigate' } });
 }
 
 test('hosted: nothing is served without a valid session', async () => {
@@ -59,6 +59,9 @@ test('hosted: nothing is served without a valid session', async () => {
       assert.equal(res.status, 401, value); assert.doesNotMatch(res.text, /owner\/first/);
     }
     assert.equal((await call(server, '/api/snapshot', { headers: { Host: 'evil.example' } })).status, 403);
+    // A cross-site API call is refused even with a valid session.
+    const valid2 = seal(SECRET, { login: 'ana' }, 3600);
+    assert.equal((await call(server, '/api/snapshot', { headers: { Cookie: `hypatia_session=${valid2}`, 'Sec-Fetch-Site': 'cross-site', 'Sec-Fetch-Mode': 'cors' } })).status, 403);
   } finally { server.close(); }
 });
 
@@ -79,6 +82,11 @@ test('hosted: GitHub sign-in checks state and the allowlist, and stores no GitHu
     const ok = await signIn(server, 'good');
     assert.equal(ok.status, 302); assert.equal(ok.headers.location, '/');
     const session = sessionOf(ok);
+    // The browser follows the callback's redirect still marked cross-site (the chain began on github.com).
+    const landing = await call(server, '/', { headers: { Cookie: session, 'Sec-Fetch-Site': 'cross-site', 'Sec-Fetch-Mode': 'navigate' } });
+    assert.equal(landing.status, 200); assert.match(landing.text, /<html/i);
+    // The same cross-site navigation without a session still goes to sign-in.
+    assert.equal((await call(server, '/', { headers: { 'Sec-Fetch-Site': 'cross-site', 'Sec-Fetch-Mode': 'navigate' } })).headers.location, '/auth/login');
     assert.ok(session); assert.doesNotMatch(Buffer.from(session.split('=')[1].split('.')[0], 'base64url').toString(), /token/);
     const config = JSON.parse((await call(server, '/api/config', { headers: { Cookie: session } })).text);
     assert.equal(config.hosted, true); assert.equal(config.user, 'ana'); assert.doesNotMatch(JSON.stringify(config), /read-only-pat|client-secret/);

@@ -89,8 +89,11 @@ export function createLocalServer({ configPath = resolve(ROOT, '.md-board/config
       const allowedHosts = hosted ? hosted.auth.allowedHosts : [`127.0.0.1:${address.port}`, `localhost:${address.port}`];
       if (!allowedHosts.includes(request.headers.host)) throw new GitHubError('Invalid local host.', 403);
       const url = new URL(request.url, `http://${request.headers.host}`);
-      // The GitHub sign-in callback arrives as a cross-site navigation; everything else must be same-site.
-      if (request.headers['sec-fetch-site'] === 'cross-site' && !(hosted && url.pathname === '/auth/callback')) throw new GitHubError('Cross-site requests are not allowed.', 403);
+      // Locally every request must be same-site. Hosted, a top-level page navigation from another site (a link, or the
+      // redirect chain back from GitHub sign-in) is allowed; it still needs a session. Cross-site API calls stay blocked.
+      const crossSite = request.headers['sec-fetch-site'] === 'cross-site';
+      const navigation = request.method === 'GET' && request.headers['sec-fetch-mode'] === 'navigate';
+      if (crossSite && !(hosted && navigation)) throw new GitHubError('Cross-site requests are not allowed.', 403);
       const origin = request.headers.origin;
       if (origin && (hosted ? origin !== hosted.auth.origin : !allowedHosts.some((host) => origin === `http://${host}`))) throw new GitHubError('Use the local Hypatia tab.', 403);
       let user = null;
