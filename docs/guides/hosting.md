@@ -89,7 +89,12 @@ Render service first (next section) and come back.
    from GitHub.
 
 On the free plan the service sleeps after about 15 minutes without visits; the next visit takes up to a minute while it
-wakes up. Each push to the branch redeploys it.
+wakes up.
+
+A service created from a **public Git repository** does not redeploy on push: use **Manual Deploy → Deploy latest
+commit** after updating, or create a Deploy Hook (Settings → Deploy Hook) and call it from your own automation. To
+redeploy automatically on every push, create the service through **Git Provider** with your GitHub account connected
+(Render then installs its GitHub App on the repository you choose, such as your fork).
 
 ## Troubleshooting
 
