@@ -16,7 +16,7 @@ When onboarding or maintaining another repository, follow its language instructi
 
 ## Local workspace
 
-Run `npm start` for the local app. GitHub credentials belong in the ignored `.md-board/config.json`, never in browser storage or committed fixtures. Keep the HTTP server bound to loopback, expose only its explicit static files, and use the safe Markdown reader for document content. Tests use generated keys and mocked GitHub responses.
+Run `npm start` for the local app. GitHub credentials belong in the ignored `.md-board/config.json`, never in browser storage or committed fixtures. Keep the HTTP server bound to loopback (hosted mode, `HYPATIA_HOSTED=1`, is the only exception: it requires GitHub sign-in on every request; see `docs/guides/hosting.md`), expose only its explicit static files, and use the safe Markdown reader for document content. Tests use generated keys and mocked GitHub responses.
 
 ## MD Board
 

@@ -6,6 +6,7 @@ Hypatia is a local-first knowledge workspace for Markdown and agent-maintained r
 
 - [Project overview and quick start](../README.md)
 - [Local workspace and GitHub App setup](guides/local-workspace.md)
+- [Host it for your team (GitHub sign-in, Render example)](guides/hosting.md)
 - [PR links and merge verification](guides/pull-requests.md)
 - [Test locally before publishing](guides/local-testing.md)
 - [Bring your own agent, account, or API](guides/agents.md)

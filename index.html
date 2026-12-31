@@ -616,7 +616,9 @@ async function initializeLocal() {
     const data = await localRequest("/api/config");
     if (typeof data.csrf !== "string") throw new Error("No local server");
     state.localAvailable = true; state.demoServer = !!data.demo; $("cfg").disabled = state.demoServer; state.csrf = data.csrf; state.settings = data.config;
-    if (data.configured) return sync();
+    // Hosted: configured by the server's environment; the button signs out instead.
+    if (data.hosted) { $("cfg").textContent = `Sign out${data.user ? " (" + data.user + ")" : ""}`; $("cfg").onclick = () => { location.href = "/auth/logout"; }; }
+    if (data.configured || data.hosted) return sync();
   } catch { state.localAvailable = false; }
   showSetup();
 }
